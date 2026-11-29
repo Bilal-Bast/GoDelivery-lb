@@ -1,4 +1,20 @@
 (function () {
+	// CODE128 only encodes ASCII; IDs with other characters must not break the page.
+	function safeBarcode(render, el, value, opts) {
+		if (!el) return;
+		const text = String(value);
+		try {
+			render(el, text, opts);
+		} catch (e) {
+			const ascii = text.replace(/[^ -~]/g, "");
+			try {
+				if (ascii) render(el, ascii, { ...opts, text });
+			} catch (e2) {
+				console.warn("Barcode error for order", text, e2);
+			}
+		}
+	}
+
 	const locale = () => (document.documentElement.lang === "ar" ? "ar-LB-u-nu-latn" : "en-US");
 	const t = (value) => (window.__t ? window.__t(String(value)) : String(value));
 	// Make functions globally available
@@ -2059,7 +2075,7 @@
 		pageOrders.forEach((order) => {
 			const barcodeEl = document.getElementById(`barcode-${order.id}`);
 			if (barcodeEl) {
-				JsBarcode(barcodeEl, order.id, {
+				safeBarcode(JsBarcode, barcodeEl, order.id, {
 					format: "CODE128",
 					lineColor: "#000",
 					width: 2,
@@ -2385,7 +2401,7 @@
 		).toLocaleString(locale());
 
 		// Generate modal barcode
-		JsBarcode("#modalBarcode", order.id, {
+		safeBarcode(JsBarcode, document.getElementById("modalBarcode"), order.id, {
 			format: "CODE128",
 			lineColor: "#000",
 			width: 2,
@@ -2670,7 +2686,7 @@
 		setTimeout(() => {
 			selectedOrders.forEach((order) => {
 				try {
-					printWindow.JsBarcode(printWindow.document.getElementById(`barcode-${order.id}`), order.id, {
+					safeBarcode(printWindow.JsBarcode, printWindow.document.getElementById(`barcode-${order.id}`), order.id, {
 						format: "CODE128",
 						width: 2,
 						height: 40,
@@ -3235,7 +3251,7 @@ ${body}
 					);
 					if (!svg) return;
 
-					printWindow.JsBarcode(svg, String(order.id), barcodeOptions);
+					safeBarcode(printWindow.JsBarcode, svg, order.id, barcodeOptions);
 					fitBarcodeSvg(svg, barcodeFit);
 				});
 			}
