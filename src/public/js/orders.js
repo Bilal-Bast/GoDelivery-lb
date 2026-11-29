@@ -2059,7 +2059,7 @@
 		pageOrders.forEach((order) => {
 			const barcodeEl = document.getElementById(`barcode-${order.id}`);
 			if (barcodeEl) {
-				JsBarcode(`#barcode-${order.id}`, order.id, {
+				JsBarcode(barcodeEl, order.id, {
 					format: "CODE128",
 					lineColor: "#000",
 					width: 2,
@@ -2670,7 +2670,7 @@
 		setTimeout(() => {
 			selectedOrders.forEach((order) => {
 				try {
-					printWindow.JsBarcode(`#barcode-${order.id}`, order.id, {
+					printWindow.JsBarcode(printWindow.document.getElementById(`barcode-${order.id}`), order.id, {
 						format: "CODE128",
 						width: 2,
 						height: 40,
