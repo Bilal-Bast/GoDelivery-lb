@@ -119,7 +119,7 @@ async function removeFromReturn(tx, order, link) {
 	await tx.merchantReturn.update({ where: { id: merchantReturn.id }, data: { goodsValue } });
 }
 
-async function deleteOrderInTransaction(tx, orderId) {
+async function deleteOrderInTransaction(tx, orderId, { merchantId, requiredStatus } = {}) {
 	const order = await tx.order.findUnique({
 		where: { id: orderId },
 		include: {
@@ -155,6 +155,11 @@ async function deleteOrderInTransaction(tx, orderId) {
 		},
 	});
 	if (!order) return null;
+	// Merchants may only delete their own orders; hide others' orders as not found.
+	if (merchantId && order.merchantId !== merchantId) return null;
+	if (requiredStatus && order.status !== requiredStatus) {
+		throw new OrderDeletionError("Only new orders can be deleted", 409);
+	}
 
 	await removeOrderFromCollectionHistory(tx, order.id);
 	for (const link of order.paymentOrders) await removeFromPayment(tx, order, link);
@@ -172,9 +177,11 @@ async function deleteOrderInTransaction(tx, orderId) {
 	};
 }
 
-async function deleteOrderWithFinancialRecords({ prisma, orderId }) {
+async function deleteOrderWithFinancialRecords({ prisma, orderId, merchantId, requiredStatus }) {
 	try {
-		return await runSerializableWithRetry(prisma, (tx) => deleteOrderInTransaction(tx, orderId));
+		return await runSerializableWithRetry(prisma, (tx) =>
+			deleteOrderInTransaction(tx, orderId, { merchantId, requiredStatus }),
+		);
 	} catch (error) {
 		if (error instanceof CollectionHistoryError) {
 			throw new OrderDeletionError(error.message, error.statusCode);

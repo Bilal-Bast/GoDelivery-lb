@@ -643,7 +643,7 @@ function renderOrdersTable() {
             <td>${statusBadge(o.s, o)}</td>
             <td>${o.driver || '<span style="color:#94a3b8">—</span>'}</td>
             <td>${formatDate(o.createdAt)}</td>
-            <td>${o.s === 2 ? `<button type="button" class="merchant-live-order" data-order-id="${escapeHtml(o.id)}">View live</button>` : "—"}</td>
+            <td>${o.s === 2 ? `<button type="button" class="merchant-live-order" data-order-id="${escapeHtml(o.id)}">View live</button>` : o.s === 1 ? `<button type="button" class="merchant-delete-order" data-order-id="${escapeHtml(o.id)}" style="color:#dc2626;border:1px solid #dc2626;background:transparent;border-radius:6px;padding:2px 8px;cursor:pointer">Delete</button>` : "—"}</td>
         </tr>`;
 		})
 		.join("");
@@ -670,8 +670,34 @@ function renderOrdersTable() {
 			window.GoDeliveryLiveTracking?.initMerchantOrder(button.dataset.orderId);
 		});
 	});
+	tbody.querySelectorAll(".merchant-delete-order").forEach((button) => {
+		button.addEventListener("click", () => deleteMerchantOrder(button.dataset.orderId));
+	});
 
 	updatePagination(filteredOrders.length);
+}
+
+async function deleteMerchantOrder(orderId) {
+	const confirmed = await window.Dialog.confirm(
+		`Delete order ${orderId}? This cannot be undone.`,
+		{ title: "Delete Order", okLabel: "Delete", danger: true },
+	);
+	if (!confirmed) return;
+	try {
+		const res = await fetch(`${API}/orders/${encodeURIComponent(orderId)}`, {
+			method: "DELETE",
+			credentials: "include",
+		});
+		if (!res.ok) {
+			const body = await res.json().catch(() => ({}));
+			throw new Error(body.error || `Failed to delete order (HTTP ${res.status})`);
+		}
+		await loadOrders();
+		applyFilters();
+		populateDashboard();
+	} catch (err) {
+		await window.Dialog.alert(err.message, { title: "Delete Order" });
+	}
 }
 
 function updateOrderStats() {

@@ -121,7 +121,7 @@ router.patch(
 router.delete(
 	"/:id",
 	authMiddleware,
-	authorize("admin"),
+	authorize("admin", "merchant"),
 	asyncHandler(deleteOrder),
 );
 router.post(

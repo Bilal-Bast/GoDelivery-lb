@@ -731,6 +731,10 @@ async function deleteOrder(req, res, next) {
 		const order = await deleteOrderWithFinancialRecords({
 			prisma,
 			orderId: req.params.id,
+			// Merchants can only delete their own orders while still NEW.
+			...(req.user.role === "merchant"
+				? { merchantId: req.user.id, requiredStatus: "NEW" }
+				: {}),
 		});
 		if (!order) return res.status(404).json({ error: "Order not found" });
 
