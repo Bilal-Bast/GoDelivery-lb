@@ -164,3 +164,148 @@ html[data-theme="hello-kitty"][dir="rtl"] body::after {
 		height: 50px;
 	}
 }
+
+/* ───────────────────────── Dark ───────────────────────── */
+html[data-theme="dark"] {
+	color-scheme: dark;
+	--dk-bg: #0f1420;
+	--dk-surface: #171e2e;
+	--dk-surface-2: #1e2740;
+	--dk-border: #2a3550;
+	--dk-text: #e6eaf5;
+	--dk-muted: #9aa6c4;
+
+	--primary-color: #3b4fd8;
+	--secondary-color: #2a3550;
+	--accent-color: #7c9bff;
+	--background-color: var(--dk-bg);
+	--bg-card: var(--dk-surface);
+	--bg-hover: var(--dk-surface-2);
+	--surface-color: var(--dk-surface);
+	--border-light: var(--dk-border);
+	--text-dark: var(--dk-text);
+	--text-muted: var(--dk-muted);
+	--finance-primary: #6f8cff;
+	--finance-bg: var(--dk-bg);
+	--finance-surface: var(--dk-surface);
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #gd-splash {
+	background: var(--dk-bg) !important;
+	color: var(--dk-text);
+}
+
+html[data-theme="dark"] .top-navbar,
+html[data-theme="dark"] .sidebar {
+	background: #121a30 !important;
+	border-color: var(--dk-border);
+}
+
+/* Containers that hardcode white / light-grey backgrounds */
+html[data-theme="dark"] .section,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .mini-stats > *,
+html[data-theme="dark"] .timeline-card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .orders-table-container,
+html[data-theme="dark"] .language-preference-card,
+html[data-theme="dark"] .form-section,
+html[data-theme="dark"] .dialog,
+html[data-theme="dark"] [class*="-card"],
+html[data-theme="dark"] [class*="-panel"],
+html[data-theme="dark"] [class*="-container"] {
+	background: var(--dk-surface) !important;
+	color: var(--dk-text);
+	border-color: var(--dk-border) !important;
+}
+
+html[data-theme="dark"] table,
+html[data-theme="dark"] tbody tr,
+html[data-theme="dark"] td {
+	background: transparent !important;
+	color: var(--dk-text);
+	border-color: var(--dk-border) !important;
+}
+html[data-theme="dark"] thead th {
+	background: var(--dk-surface-2) !important;
+	color: var(--dk-text) !important;
+	border-color: var(--dk-border) !important;
+}
+html[data-theme="dark"] tbody tr:nth-child(even) td {
+	background: rgba(255, 255, 255, 0.03) !important;
+}
+html[data-theme="dark"] tbody tr:hover td {
+	background: rgba(124, 155, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+	background: var(--dk-surface-2) !important;
+	color: var(--dk-text) !important;
+	border-color: var(--dk-border) !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+	color: var(--dk-muted);
+}
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+	border-color: var(--accent-color) !important;
+	box-shadow: 0 0 0 3px rgba(124, 155, 255, 0.25);
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] .heads,
+html[data-theme="dark"] label {
+	color: var(--dk-text) !important;
+}
+html[data-theme="dark"] .sidebar h2,
+html[data-theme="dark"] .top-navbar h1,
+html[data-theme="dark"] .top-navbar h2 {
+	color: #fff !important;
+}
+html[data-theme="dark"] small,
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] [class*="muted"],
+html[data-theme="dark"] [class*="subtitle"] {
+	color: var(--dk-muted) !important;
+}
+
+html[data-theme="dark"] .section-toggle-btn {
+	background: var(--dk-surface-2);
+	border-color: var(--dk-border);
+}
+html[data-theme="dark"] .section-toggle-btn.active {
+	background: var(--primary-color);
+	border-color: var(--accent-color);
+}
+html[data-theme="dark"] .sidebar-menu a.active,
+html[data-theme="dark"] .sidebar-menu a:hover {
+	background: rgba(124, 155, 255, 0.18);
+}
+
+html[data-theme="dark"] .modal-overlay {
+	background: rgba(0, 0, 0, 0.65);
+}
+html[data-theme="dark"] hr {
+	border-color: var(--dk-border);
+}
+html[data-theme="dark"] ::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+	background: var(--dk-border);
+	border-radius: 6px;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+	background: var(--dk-bg);
+}

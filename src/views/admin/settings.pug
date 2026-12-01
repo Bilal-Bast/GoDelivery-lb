@@ -30,6 +30,7 @@ block content
 				select#themeSelect(data-theme-select aria-label="Admin theme")
 					option(value="default" selected=theme !== "hello-kitty") Default
 					option(value="hello-kitty" selected=theme === "hello-kitty") Hello Kitty
+					option(value="dark" selected=theme === "dark") Dark
 
 			button.section-toggle-btn#addAccountToggle
 				span Add New Account
@@ -400,4 +401,4 @@ block content
 		window.__CURRENT_USER__ = !{JSON.stringify(currentUser || null)};
 		window.__CSRF_TOKEN__ = !{JSON.stringify(csrfToken || null)};
 	script(src="/js/admin.js")
-	script(src="/js/settings.js?v=2")
+	script(src="/js/settings.js?v=3")
