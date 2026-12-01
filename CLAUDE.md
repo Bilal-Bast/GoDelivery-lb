@@ -69,6 +69,10 @@ The `Order` table in `prisma/schema.prisma` uses full field names (`customerFirs
 
 `Role`/`AccountType` are stored uppercase in Postgres (`ADMIN`, `DRIVER`, `MERCHANT`), but the JWT payload, `req.user.role`, and all `pageAuth(...)`/`authorize(...)` checks use lowercase (`"admin"`, `"driver"`, `"merchant"`). Controllers must convert at the boundary — see `normalizeRoleForOutput`/`mapRoleToPrisma` in `user.controller.js` and `auth.controller.js`.
 
+### Admin themes
+
+Admins can pick a UI theme in Settings (`User.theme`, `PATCH /api/auth/theme`, admin-only). `pageAuth` sets `res.locals.theme` for admins only; `layout.pug` then sets `data-theme` on `<html>` and loads `/css/themes.css`. Add a theme: name in `src/utils/themes.js`, a `html[data-theme="..."]` block in `themes.css`, and an `<option>` in `admin/settings.pug`. Assets live in `src/public/assets/themes/<name>/`.
+
 ### Key services
 
 - `src/services/page-data.service.js` — all DB queries for SSR page hydration; one export per page (`getAdminPageData`, `getOrdersPageData`, etc.)

@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { renewAuthCookie } from "../utils/auth-token.js";
 import prisma from "../config/prisma.js";
+import { normalizeTheme } from "../utils/themes.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -32,7 +33,7 @@ export function pageAuth(...allowedRoles) {
 		try {
 			const preferences = await prisma.user.findUnique({
 				where: { id: decoded.id },
-				select: { language: true, blocked: true },
+				select: { language: true, theme: true, blocked: true },
 			});
 			if (!preferences || preferences.blocked) {
 				res.clearCookie("token");
@@ -41,6 +42,8 @@ export function pageAuth(...allowedRoles) {
 
 			req.user = { ...decoded, language: preferences.language || "en" };
 			res.locals.language = req.user.language;
+			// Themes are an admin-only feature; other roles never get one.
+			res.locals.theme = decoded.role === "admin" ? normalizeTheme(preferences.theme) : "default";
 			renewAuthCookie(res, decoded);
 			return next();
 		} catch (error) {

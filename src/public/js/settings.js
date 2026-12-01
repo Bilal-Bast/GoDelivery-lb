@@ -325,8 +325,52 @@
 		});
 	}
 
+	function applyTheme(theme) {
+		const root = document.documentElement;
+		let link = document.getElementById("themeStylesheet");
+		if (theme === "default") {
+			root.removeAttribute("data-theme");
+			link?.remove();
+			return;
+		}
+		root.setAttribute("data-theme", theme);
+		if (!link) {
+			link = document.createElement("link");
+			link.id = "themeStylesheet";
+			link.rel = "stylesheet";
+			link.href = "/css/themes.css?v=1";
+			document.head.appendChild(link);
+		}
+	}
+
 	// ─── DOMContentLoaded ────────────────────────────────────────────────────
 	document.addEventListener("DOMContentLoaded", () => {
+		// ── Admin theme switcher ─────────────────────────────────────────────
+		const themeSelect = document.getElementById("themeSelect");
+		if (themeSelect) {
+			let currentTheme = themeSelect.value;
+			themeSelect.addEventListener("change", async () => {
+				const theme = themeSelect.value;
+				try {
+					const res = await fetch(`${API}/auth/theme`, {
+						method: "PATCH",
+						credentials: "include",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ theme }),
+					});
+					if (!res.ok) {
+						const body = await res.json().catch(() => ({}));
+						throw new Error(body.error || "Failed to change theme");
+					}
+					currentTheme = theme;
+					applyTheme(theme);
+				} catch (err) {
+					themeSelect.value = currentTheme;
+					window.Dialog?.alert(err.message, { title: "Theme" });
+				}
+			});
+		}
+
 		// ── Grab Modal Elements ──────────────────────────────────────────────
 		const addAdminModal = document.getElementById("addAdminModal");
 		const addMerchantModal = document.getElementById("addMerchantModal");

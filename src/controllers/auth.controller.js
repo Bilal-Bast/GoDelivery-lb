@@ -10,6 +10,7 @@ import {
 import { sendPasswordResetEmail } from "../services/mailer.service.js";
 import { normalizeRoleForOutput } from "../utils/roleMapper.js";
 import { serializeUser } from "./user/serializers.js";
+import { THEMES } from "../utils/themes.js";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
@@ -144,6 +145,28 @@ async function updateLanguage(req, res, next) {
 		});
 
 		return res.json({ language: user.language });
+	} catch (error) {
+		next(error);
+	}
+}
+
+async function updateTheme(req, res, next) {
+	try {
+		if (req.user.role !== "admin") {
+			return res.status(403).json({ error: "Only admins can change the theme" });
+		}
+		const { theme } = req.body || {};
+		if (!THEMES.includes(theme)) {
+			return res.status(400).json({ error: `Theme must be one of: ${THEMES.join(", ")}` });
+		}
+
+		const user = await prisma.user.update({
+			where: { id: req.user.id },
+			data: { theme },
+			select: { theme: true },
+		});
+
+		return res.json({ theme: user.theme });
 	} catch (error) {
 		next(error);
 	}
@@ -286,6 +309,7 @@ export {
 	login,
 	getMe,
 	updateLanguage,
+	updateTheme,
 	logout,
 	changePassword,
 	forgotPassword,

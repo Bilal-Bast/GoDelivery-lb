@@ -1,6 +1,7 @@
 - const pageLanguage = typeof language !== "undefined" && language === "ar" ? "ar" : "en"
+- const pageTheme = typeof theme !== "undefined" && theme && theme !== "default" ? theme : null
 doctype html
-html(lang=pageLanguage dir=pageLanguage === "ar" ? "rtl" : "ltr")
+html(lang=pageLanguage dir=pageLanguage === "ar" ? "rtl" : "ltr" data-theme=pageTheme)
   head
     meta(charset="UTF-8")
     meta(name="viewport" content="width=device-width, initial-scale=1.0")
@@ -23,6 +24,8 @@ html(lang=pageLanguage dir=pageLanguage === "ar" ? "rtl" : "ltr")
     link(rel="stylesheet" href="/css/loading.css")
     block head
     link(rel="stylesheet" href="/css/rtl.css")
+    if pageTheme
+      link#themeStylesheet(rel="stylesheet" href="/css/themes.css?v=1")
   body
     #gd-splash(aria-hidden="true")
       .gd-ring

@@ -1,0 +1,166 @@
+/* Admin-only themes. Loaded last (after page CSS + rtl.css) only when a non-default
+   theme is active, so selectors are scoped to html[data-theme="..."].
+   To add a theme: add its name to src/utils/themes.js, a block here, and an <option>
+   in src/views/admin/settings.pug. */
+
+/* ───────────────────────── Hello Kitty ───────────────────────── */
+html[data-theme="hello-kitty"] {
+	/* Swap these paths to use your own (licensed) photos, e.g. hero.jpg */
+	--theme-pattern-img: url("/assets/themes/hello-kitty/pattern.svg");
+	--theme-badge-img: url("/assets/themes/hello-kitty/kitty-face.svg");
+	--theme-bow-img: url("/assets/themes/hello-kitty/bow.svg");
+
+	--kt-pink: #e0457b;
+	--kt-pink-dark: #c2306a;
+	--kt-pink-soft: #ffd6e4;
+	--kt-pink-bg: #fff0f5;
+	--kt-red: #e60012;
+
+	--primary-color: var(--kt-pink);
+	--secondary-color: var(--kt-pink-dark);
+	--accent-color: #ff9db8;
+	--o-color: var(--kt-red);
+	--background-color: var(--kt-pink-bg);
+	--bg-card: #fff7fa;
+	--bg-hover: var(--kt-pink-soft);
+	--surface-color: #fffafc;
+	--border-light: #ffc2d4;
+	--finance-primary: var(--kt-pink);
+	--finance-bg: var(--kt-pink-bg);
+	--finance-surface: #fffafc;
+	--text-dark: #4a2a36;
+	--radius: 14px;
+}
+
+html[data-theme="hello-kitty"],
+html[data-theme="hello-kitty"] body {
+	background-color: var(--kt-pink-bg) !important;
+	background-image: var(--theme-pattern-img);
+	background-size: 140px 140px;
+}
+
+html[data-theme="hello-kitty"] #gd-splash {
+	background: var(--kt-pink-bg);
+}
+
+html[data-theme="hello-kitty"] .top-navbar,
+html[data-theme="hello-kitty"] .sidebar {
+	background-color: var(--kt-pink) !important;
+	background-image: linear-gradient(180deg, #ee5d90 0%, #d63a72 100%);
+}
+
+html[data-theme="hello-kitty"] .top-navbar {
+	border-bottom: 3px solid #fff;
+	box-shadow: 0 3px 12px rgba(224, 69, 123, 0.35);
+}
+
+/* Kitty badge in the sidebar header */
+html[data-theme="hello-kitty"] .sidebar-header {
+	position: relative;
+	padding-left: 4.4rem;
+	min-height: 4.6rem;
+}
+html[data-theme="hello-kitty"] .sidebar-header::before {
+	content: "";
+	position: absolute;
+	left: 0.9rem;
+	top: 50%;
+	width: 3rem;
+	height: 2.5rem;
+	transform: translateY(-50%);
+	background: var(--theme-badge-img) center / contain no-repeat;
+}
+html[data-theme="hello-kitty"][dir="rtl"] .sidebar-header {
+	padding-left: 1.3rem;
+	padding-right: 4.4rem;
+}
+html[data-theme="hello-kitty"][dir="rtl"] .sidebar-header::before {
+	left: auto;
+	right: 0.9rem;
+}
+
+html[data-theme="hello-kitty"] .sidebar-menu a.active,
+html[data-theme="hello-kitty"] .sidebar-menu a:hover {
+	background: rgba(255, 255, 255, 0.25);
+	border-radius: 12px;
+}
+
+/* Page headings get a little bow */
+html[data-theme="hello-kitty"] .heads {
+	color: var(--kt-pink-dark);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+html[data-theme="hello-kitty"] .heads::after {
+	content: "";
+	width: 2.2rem;
+	height: 1.5rem;
+	background: var(--theme-bow-img) center / contain no-repeat;
+}
+
+/* Cards, tables, buttons, modals */
+html[data-theme="hello-kitty"] .section,
+html[data-theme="hello-kitty"] .modal-content,
+html[data-theme="hello-kitty"] .language-preference-card {
+	border-radius: var(--radius);
+}
+html[data-theme="hello-kitty"] .language-preference-card {
+	border: 2px dashed #ff9db8;
+	background: #fffafc;
+}
+html[data-theme="hello-kitty"] table thead th,
+html[data-theme="hello-kitty"] .orders-table thead th {
+	background: var(--kt-pink) !important;
+	color: #fff !important;
+}
+html[data-theme="hello-kitty"] tbody tr:nth-child(even) {
+	background: #fff4f8;
+}
+html[data-theme="hello-kitty"] button:not(.section-toggle-btn):not(.gd-plain),
+html[data-theme="hello-kitty"] .btn,
+html[data-theme="hello-kitty"] .primary-btn {
+	border-radius: 999px;
+}
+html[data-theme="hello-kitty"] .section-toggle-btn {
+	border-radius: 999px;
+	background: var(--kt-pink);
+	border-color: #fff;
+	box-shadow: 0 3px 0 var(--kt-pink-dark);
+}
+html[data-theme="hello-kitty"] .section-toggle-btn.active {
+	background: var(--kt-red);
+	box-shadow: 0 3px 0 #a8000f;
+}
+html[data-theme="hello-kitty"] input:focus,
+html[data-theme="hello-kitty"] select:focus,
+html[data-theme="hello-kitty"] textarea:focus {
+	outline-color: var(--kt-pink);
+	border-color: var(--kt-pink);
+	box-shadow: 0 0 0 3px rgba(224, 69, 123, 0.2);
+}
+
+/* Kitty peeking from the bottom corner of every admin page */
+html[data-theme="hello-kitty"] body::after {
+	content: "";
+	position: fixed;
+	right: 14px;
+	bottom: 10px;
+	width: 96px;
+	height: 80px;
+	background: var(--theme-badge-img) center / contain no-repeat;
+	opacity: 0.9;
+	pointer-events: none;
+	z-index: 50;
+}
+html[data-theme="hello-kitty"][dir="rtl"] body::after {
+	right: auto;
+	left: 14px;
+}
+
+@media (max-width: 768px) {
+	html[data-theme="hello-kitty"] body::after {
+		width: 60px;
+		height: 50px;
+	}
+}

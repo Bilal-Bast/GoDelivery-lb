@@ -4,12 +4,13 @@ import {
 	login,
 	getMe,
 	updateLanguage,
+	updateTheme,
 	logout,
 	changePassword,
 	forgotPassword,
 	resetPassword,
 } from "../controllers/auth.controller.js";
-import authMiddleware from "../middleware/auth.middleware.js";
+import authMiddleware, { authorize } from "../middleware/auth.middleware.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import validateRequest from "../middleware/validation.middleware.js";
 import {
@@ -24,6 +25,7 @@ const router = Router();
 router.post("/login", loginValidators, validateRequest, asyncHandler(login));
 router.get("/me", authMiddleware, asyncHandler(getMe));
 router.patch("/language", authMiddleware, asyncHandler(updateLanguage));
+router.patch("/theme", authMiddleware, authorize("admin"), asyncHandler(updateTheme));
 router.post("/logout", authMiddleware, logout);
 
 router.patch(
