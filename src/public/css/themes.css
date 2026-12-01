@@ -309,3 +309,10 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb {
 html[data-theme="dark"] ::-webkit-scrollbar-track {
 	background: var(--dk-bg);
 }
+
+/* Light-background chips: keep text readable on dark */
+html[data-theme="dark"] .driver-badge {
+	background: var(--dk-surface-2);
+	color: var(--dk-text);
+	border: 1px solid var(--dk-border);
+}
