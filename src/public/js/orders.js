@@ -2875,11 +2875,11 @@
 	}
 
 	// Every label sheet — single or batch — shares this stylesheet. Each .label
-	// is exactly one 50x80mm page, so a batch just stacks them and lets the
+	// is exactly one 40x60mm page, so a batch just stacks them and lets the
 	// page break carry each order onto its own sheet.
 	const LABEL_STYLES = `
 			@page{
-				size:80mm 80mm;
+				size:40mm 60mm;
 				margin:0;
 			}
 
@@ -2888,7 +2888,9 @@
 			}
 
 			html,body{
-				width:80mm;
+				width:40mm;
+				height:60mm;
+				overflow:hidden;
 				margin:0;
 				padding:0;
 				background:#fff;
@@ -2903,9 +2905,11 @@
 			}
 
 			.label{
-				width:80mm;
-				height:80mm;
-				padding:1.5mm 2.5mm;
+				width:40mm;
+				height:59.5mm;
+				padding:1mm 1.5mm;
+				page-break-inside:avoid;
+				break-inside:avoid;
 				overflow:hidden;
 				display:flex;
 				flex-direction:column;
@@ -2930,9 +2934,9 @@
 
 			.logo{
 				flex:0 0 auto;
-				height:9mm;
+				height:6mm;
 				width:auto;
-				max-width:24mm;
+				max-width:14mm;
 				object-fit:contain;
 			}
 
@@ -2948,8 +2952,8 @@
 			}
 
 			.ref .v{
-				margin-top:0.7mm;
-				font-size:11pt;
+				margin-top:0.5mm;
+				font-size:8pt;
 				font-weight:bold;
 			}
 
@@ -2961,8 +2965,8 @@
 				display:flex;
 				flex-direction:column;
 				align-items:flex-start;
-				gap:2mm;
-				padding-top:1mm;
+				gap:1mm;
+				padding-top:0.8mm;
 			}
 
 			.who{
@@ -2972,7 +2976,7 @@
 			}
 
 			.name{
-				font-size:12pt;
+				font-size:9pt;
 				font-weight:bold;
 				line-height:1.1;
 				white-space:nowrap;
@@ -2982,7 +2986,7 @@
 
 			.phone{
 				margin-top:0.7mm;
-				font-size:8.5pt;
+				font-size:7pt;
 				white-space:nowrap;
 				overflow:hidden;
 				text-overflow:ellipsis;
@@ -2990,11 +2994,11 @@
 
 			.addr{
 				margin-top:0;width:100%;
-				font-size:12pt;
+				font-size:8.5pt;
 				font-weight:bold;
 				line-height:1.2;
 				display:-webkit-box;
-				-webkit-line-clamp:4;
+				-webkit-line-clamp:5;
 				-webkit-box-orient:vertical;
 				overflow:hidden;
 			}
@@ -3018,7 +3022,7 @@
 
 			.cod .v{
 				margin-top:0.9mm;
-				font-size:10pt;
+				font-size:8pt;
 				font-weight:bold;
 				white-space:nowrap;
 			}
@@ -3032,7 +3036,7 @@
 				margin-top:0.6mm;
 				padding-top:0.6mm;
 				border-top:0.2mm solid #000;
-				font-size:6.5pt;
+				font-size:5pt;
 				letter-spacing:0.12mm;
 				text-transform:uppercase;
 			}
@@ -3064,10 +3068,10 @@
 				padding:0.8mm 1.2mm;
 				border:0.3mm solid #000;
 				border-radius:1mm;
-				font-size:7pt;
-				line-height:1.3;
+				font-size:5.5pt;
+				line-height:1.2;
 				display:-webkit-box;
-				-webkit-line-clamp:3;
+				-webkit-line-clamp:2;
 				-webkit-box-orient:vertical;
 				overflow:hidden;
 			}
@@ -3086,8 +3090,8 @@
 
 			.barcode svg{
 				display:block;
-				width:45mm;
-				height:20mm;
+				width:35mm;
+				height:12mm;
 				margin:0 auto;
 			}
 	`;
