@@ -316,3 +316,220 @@ html[data-theme="dark"] .driver-badge {
 	color: var(--dk-text);
 	border: 1px solid var(--dk-border);
 }
+
+/* ───────────────────────── Çukur (The Pit) ───────────────────────── */
+html[data-theme="cukur"] {
+	color-scheme: dark;
+	--theme-pattern-img: url("/assets/themes/cukur/pattern.svg");
+	--theme-badge-img: url("/assets/themes/cukur/emblem.svg");
+	--theme-skyline-img: url("/assets/themes/cukur/skyline.svg");
+	--ck-bg: #0d0b0b;
+	--ck-surface: #171212;
+	--ck-surface-2: #221819;
+	--ck-border: #3a2626;
+	--ck-text: #efe6d8;
+	--ck-muted: #a8998a;
+	--ck-red: #9b1c1c;
+	--ck-gold: #c9a24a;
+
+	--primary-color: var(--ck-red);
+	--secondary-color: #6e1313;
+	--accent-color: var(--ck-gold);
+	--background-color: var(--ck-bg);
+	--bg-card: var(--ck-surface);
+	--bg-hover: var(--ck-surface-2);
+	--surface-color: var(--ck-surface);
+	--border-light: var(--ck-border);
+	--text-dark: var(--ck-text);
+	--text-muted: var(--ck-muted);
+	--finance-primary: var(--ck-gold);
+	--finance-bg: var(--ck-bg);
+	--finance-surface: var(--ck-surface);
+}
+
+html[data-theme="cukur"],
+html[data-theme="cukur"] body,
+html[data-theme="cukur"] #gd-splash {
+	background-color: var(--ck-bg) !important;
+	color: var(--ck-text);
+}
+html[data-theme="cukur"],
+html[data-theme="cukur"] body {
+	background-image: var(--theme-pattern-img);
+	background-size: 80px 80px;
+}
+
+html[data-theme="cukur"] .top-navbar,
+html[data-theme="cukur"] .sidebar {
+	background-color: #120c0c !important;
+	background-image: linear-gradient(180deg, #1a0e0e 0%, #4a1010 100%);
+	border-color: var(--ck-border);
+}
+html[data-theme="cukur"] .top-navbar {
+	border-bottom: 2px solid var(--ck-gold);
+	box-shadow: 0 3px 14px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="cukur"] .sidebar-header {
+	position: relative;
+	padding-left: 4.2rem;
+	min-height: 4.4rem;
+}
+html[data-theme="cukur"] .sidebar-header::before {
+	content: "";
+	position: absolute;
+	left: 0.9rem;
+	top: 50%;
+	width: 2.6rem;
+	height: 2.6rem;
+	transform: translateY(-50%);
+	background: var(--theme-badge-img) center / contain no-repeat;
+}
+html[data-theme="cukur"][dir="rtl"] .sidebar-header {
+	padding-left: 1.3rem;
+	padding-right: 4.2rem;
+}
+html[data-theme="cukur"][dir="rtl"] .sidebar-header::before {
+	left: auto;
+	right: 0.9rem;
+}
+html[data-theme="cukur"] .sidebar-menu a.active,
+html[data-theme="cukur"] .sidebar-menu a:hover {
+	background: rgba(201, 162, 74, 0.16);
+	box-shadow: inset 3px 0 0 var(--ck-gold);
+}
+html[data-theme="cukur"][dir="rtl"] .sidebar-menu a.active,
+html[data-theme="cukur"][dir="rtl"] .sidebar-menu a:hover {
+	box-shadow: inset -3px 0 0 var(--ck-gold);
+}
+
+/* Containers that hardcode white / light-grey backgrounds */
+html[data-theme="cukur"] .section,
+html[data-theme="cukur"] .card,
+html[data-theme="cukur"] .stat-card,
+html[data-theme="cukur"] .mini-stats > *,
+html[data-theme="cukur"] .timeline-card,
+html[data-theme="cukur"] .modal-content,
+html[data-theme="cukur"] .orders-table-container,
+html[data-theme="cukur"] .language-preference-card,
+html[data-theme="cukur"] .form-section,
+html[data-theme="cukur"] .dialog,
+html[data-theme="cukur"] [class*="-card"],
+html[data-theme="cukur"] [class*="-panel"],
+html[data-theme="cukur"] [class*="-container"] {
+	background: var(--ck-surface) !important;
+	color: var(--ck-text);
+	border-color: var(--ck-border) !important;
+}
+
+html[data-theme="cukur"] table,
+html[data-theme="cukur"] tbody tr,
+html[data-theme="cukur"] td {
+	background: transparent !important;
+	color: var(--ck-text);
+	border-color: var(--ck-border) !important;
+}
+html[data-theme="cukur"] thead th {
+	background: var(--ck-red) !important;
+	color: #fff !important;
+	border-color: var(--ck-border) !important;
+}
+html[data-theme="cukur"] tbody tr:nth-child(even) td {
+	background: rgba(255, 255, 255, 0.03) !important;
+}
+html[data-theme="cukur"] tbody tr:hover td {
+	background: rgba(201, 162, 74, 0.1) !important;
+}
+
+html[data-theme="cukur"] input,
+html[data-theme="cukur"] select,
+html[data-theme="cukur"] textarea {
+	background: var(--ck-surface-2) !important;
+	color: var(--ck-text) !important;
+	border-color: var(--ck-border) !important;
+}
+html[data-theme="cukur"] input::placeholder,
+html[data-theme="cukur"] textarea::placeholder {
+	color: var(--ck-muted);
+}
+html[data-theme="cukur"] input:focus,
+html[data-theme="cukur"] select:focus,
+html[data-theme="cukur"] textarea:focus {
+	border-color: var(--ck-gold) !important;
+	box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.25);
+}
+
+html[data-theme="cukur"] h1,
+html[data-theme="cukur"] h2,
+html[data-theme="cukur"] h3,
+html[data-theme="cukur"] h4,
+html[data-theme="cukur"] .heads,
+html[data-theme="cukur"] label {
+	color: var(--ck-text) !important;
+}
+html[data-theme="cukur"] .heads {
+	color: var(--ck-gold) !important;
+	letter-spacing: 0.06em;
+}
+html[data-theme="cukur"] .sidebar h2,
+html[data-theme="cukur"] .top-navbar h1,
+html[data-theme="cukur"] .top-navbar h2 {
+	color: #fff !important;
+}
+html[data-theme="cukur"] small,
+html[data-theme="cukur"] .text-muted,
+html[data-theme="cukur"] [class*="muted"],
+html[data-theme="cukur"] [class*="subtitle"] {
+	color: var(--ck-muted) !important;
+}
+
+html[data-theme="cukur"] .section-toggle-btn {
+	background: var(--ck-surface-2);
+	border-color: var(--ck-border);
+}
+html[data-theme="cukur"] .section-toggle-btn.active {
+	background: var(--ck-red);
+	border-color: var(--ck-gold);
+}
+
+html[data-theme="cukur"] .modal-overlay {
+	background: rgba(0, 0, 0, 0.75);
+}
+html[data-theme="cukur"] hr {
+	border-color: var(--ck-border);
+}
+html[data-theme="cukur"] ::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+html[data-theme="cukur"] ::-webkit-scrollbar-thumb {
+	background: var(--ck-red);
+	border-radius: 6px;
+}
+html[data-theme="cukur"] ::-webkit-scrollbar-track {
+	background: var(--ck-bg);
+}
+html[data-theme="cukur"] .driver-badge {
+	background: var(--ck-surface-2);
+	color: var(--ck-text);
+	border: 1px solid var(--ck-border);
+}
+
+/* Istanbul skyline silhouette along the bottom edge */
+html[data-theme="cukur"] body::after {
+	content: "";
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 110px;
+	background: var(--theme-skyline-img) center bottom / cover no-repeat;
+	opacity: 0.07;
+	pointer-events: none;
+	z-index: 0;
+}
+@media (max-width: 768px) {
+	html[data-theme="cukur"] body::after {
+		height: 70px;
+	}
+}

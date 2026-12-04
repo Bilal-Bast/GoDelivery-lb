@@ -28,9 +28,10 @@ block content
 					i.bx.bx-palette(aria-hidden="true")
 					span Admin theme
 				select#themeSelect(data-theme-select aria-label="Admin theme")
-					option(value="default" selected=theme !== "hello-kitty") Default
+					option(value="default" selected=!theme || theme === "default") Default
 					option(value="hello-kitty" selected=theme === "hello-kitty") Hello Kitty
 					option(value="dark" selected=theme === "dark") Dark
+					option(value="cukur" selected=theme === "cukur") Çukur
 
 			button.section-toggle-btn#addAccountToggle
 				span Add New Account
