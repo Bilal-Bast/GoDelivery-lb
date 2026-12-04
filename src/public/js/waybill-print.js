@@ -62,8 +62,6 @@
 
 			html,body{
 				width:60mm;
-				height:40mm;
-				overflow:hidden;
 				margin:0;
 				padding:0;
 				background:#fff;
