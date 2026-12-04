@@ -378,10 +378,10 @@ html[data-theme="cukur"] .sidebar-header {
 html[data-theme="cukur"] .sidebar-header::before {
 	content: "";
 	position: absolute;
-	left: 0.9rem;
+	left: 1.2rem;
 	top: 50%;
-	width: 2.6rem;
-	height: 2.6rem;
+	width: 1.7rem;
+	height: 3.3rem;
 	transform: translateY(-50%);
 	background: var(--theme-badge-img) center / contain no-repeat;
 }
@@ -391,7 +391,21 @@ html[data-theme="cukur"][dir="rtl"] .sidebar-header {
 }
 html[data-theme="cukur"][dir="rtl"] .sidebar-header::before {
 	left: auto;
-	right: 0.9rem;
+	right: 1.2rem;
+}
+
+/* The logo as a divider mark after page headings */
+html[data-theme="cukur"] .heads {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+}
+html[data-theme="cukur"] .heads::after {
+	content: "";
+	width: 0.9rem;
+	height: 1.8rem;
+	background: var(--theme-badge-img) center / contain no-repeat;
+	opacity: 0.85;
 }
 html[data-theme="cukur"] .sidebar-menu a.active,
 html[data-theme="cukur"] .sidebar-menu a:hover {
