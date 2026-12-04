@@ -3292,6 +3292,7 @@ ${body}
 		width: 2,
 		height: 60,
 		displayValue: true,
+		fontOptions: "bold",
 		fontSize: 16,
 		textMargin: 1,
 		marginTop: 2,
