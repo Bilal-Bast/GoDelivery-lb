@@ -169,6 +169,8 @@ function createApp() {
 
 	// Short cache + revalidation: filenames are not hashed, so avoid stale JS/CSS
 	const staticOpts = { maxAge: "1h", etag: true };
+	// Theme assets are edited in place: always revalidate via ETag
+	app.use("/assets/themes", express.static(resolve("src/public/assets/themes"), { maxAge: 0, etag: true }));
 	app.use("/assets", express.static(resolve("src/public/assets"), staticOpts));
 	app.use("/css", express.static(resolve("src/public/css"), staticOpts));
 	app.use("/js", express.static(resolve("src/public/js"), staticOpts));

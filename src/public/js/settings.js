@@ -338,7 +338,7 @@
 			link = document.createElement("link");
 			link.id = "themeStylesheet";
 			link.rel = "stylesheet";
-			link.href = "/css/themes.css?v=5";
+			link.href = "/css/themes.css?v=6";
 			document.head.appendChild(link);
 		}
 	}

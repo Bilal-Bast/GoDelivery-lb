@@ -320,9 +320,9 @@ html[data-theme="dark"] .driver-badge {
 /* ───────────────────────── Çukur (The Pit) ───────────────────────── */
 html[data-theme="cukur"] {
 	color-scheme: dark;
-	--theme-pattern-img: url("/assets/themes/cukur/pattern.svg");
-	--theme-badge-img: url("/assets/themes/cukur/emblem.svg");
-	--theme-skyline-img: url("/assets/themes/cukur/skyline.svg");
+	--theme-pattern-img: url("/assets/themes/cukur/pattern.svg?v=2");
+	--theme-badge-img: url("/assets/themes/cukur/emblem.svg?v=2");
+	--theme-skyline-img: url("/assets/themes/cukur/skyline.svg?v=2");
 	--ck-bg: #0d0b0b;
 	--ck-surface: #171212;
 	--ck-surface-2: #221819;
