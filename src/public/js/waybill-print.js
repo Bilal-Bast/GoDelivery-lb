@@ -114,6 +114,11 @@
 			}
 
 			.ref{
+				min-width:0;
+				flex:1;
+				white-space:nowrap;
+				overflow:hidden;
+				text-overflow:ellipsis;
 				text-align:right;
 				line-height:1;
 			}
@@ -300,8 +305,7 @@
 					onerror="this.style.display='none'">
 
 				<div class="ref">
-					<div class="k">ORDER</div>
-					<div class="v">#${escapeHtml(String(order.id))}</div>
+					<div class="v">${escapeHtml(merchant)}</div>
 				</div>
 			</div>
 
@@ -318,10 +322,7 @@
 				</div>
 			</div>
 
-			<div class="from">
-				<div class="m">From <b>${escapeHtml(merchant)}</b></div>
-				${isExchange ? `<div class="tag">EXCHANGE</div>` : ""}
-			</div>
+			${isExchange ? `<div class="from"><div class="tag">EXCHANGE</div></div>` : ""}
 
 			${note ? `<div class="note"><span class="k">NOTE</span> ${escapeHtml(note)}</div>` : ""}
 
@@ -389,6 +390,7 @@ ${body}
 		width: 2,
 		height: 50,
 		displayValue: true,
+		fontOptions: "bold",
 		fontSize: 16,
 		textMargin: 1,
 		margin: 0,
