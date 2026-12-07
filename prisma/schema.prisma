@@ -78,6 +78,8 @@ model User {
   merchantTransactions FinanceTransaction[] @relation("MerchantTransactions")
 
   adminTransactions FinanceTransaction[] @relation("AdminTransactions")
+
+  createdCashEntries CashEntry[] @relation("CreatedCashEntries")
 }
 
 enum Role {
@@ -511,4 +513,32 @@ enum PaymentStatus {
   DELIVERED
 
   CANCELLED
+}
+
+enum CashEntryType {
+  CASH_IN
+  CASH_OUT
+}
+
+enum CashEntryMethod {
+  CASH
+  WISH
+}
+
+// Standalone admin cash ledger — independent of FinanceTransaction balances.
+model CashEntry {
+  id String @id @default(cuid())
+
+  name   String
+  type   CashEntryType
+  method CashEntryMethod
+  amount Float
+
+  createdAt DateTime @default(now())
+
+  createdById String?
+  createdBy   User?   @relation("CreatedCashEntries", fields: [createdById], references: [id])
+
+  @@index([createdAt])
+  @@index([name])
 }

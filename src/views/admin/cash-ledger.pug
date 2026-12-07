@@ -1,0 +1,63 @@
+extends ../layout
+
+block head
+	link(href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" media="print" onload="this.media='all'")
+	link(rel="stylesheet" href="/css/admin.css")
+	link(rel="stylesheet" href="/css/cash-ledger.css")
+	link(rel="shortcut icon" href="/assets/logogo-removebg-preview.png" type="image/x-icon")
+
+block content
+	include ../components/nav/admin-nav.pug
+	include ../components/nav/admin-sidebar.pug
+
+	main.main-content
+		div.cl-page
+			header.cl-header
+				h1
+					i.bx.bx-book-content(aria-hidden="true")
+					|  Cash Ledger
+
+			form#clForm.cl-card.cl-form(autocomplete="off")
+				label.cl-field.cl-grow(for="clName")
+					span Name
+					input#clName(type="text" maxlength="120" required placeholder="Person or reason")
+				div.cl-field
+					span Type
+					div.cl-toggle
+						label
+							input(type="radio" name="clType" value="CASH_IN" checked)
+							span Cash in
+						label
+							input(type="radio" name="clType" value="CASH_OUT")
+							span Cash out
+				label.cl-field(for="clAmount")
+					span Amount
+					input#clAmount(type="number" min="0.01" step="any" required placeholder="0.00" inputmode="decimal")
+				label.cl-field(for="clMethod")
+					span Method
+					select#clMethod
+						option(value="CASH") Cash
+						option(value="WISH") Wish
+				button.cl-btn.cl-btn-primary(type="submit")
+					i.bx.bx-plus(aria-hidden="true")
+					|  Add entry
+				p#clFormError.cl-error(role="alert" hidden)
+
+			section.cl-card.cl-filters(aria-label="Filter entries")
+				label.cl-field.cl-grow(for="clSearch")
+					span Search name
+					input#clSearch(type="search" maxlength="120" placeholder="Search by name…")
+				label.cl-field(for="clFrom")
+					span From
+					input#clFrom(type="date")
+				label.cl-field(for="clTo")
+					span To
+					input#clTo(type="date")
+				button#clToday.cl-btn(type="button") Today
+				button#clClear.cl-btn.cl-btn-subtle(type="button") Clear
+
+			p#clStatus.cl-status(role="status" aria-live="polite")
+			div#clGroups
+
+		script(src="/js/admin.js")
+		script(src="/js/cash-ledger.js")

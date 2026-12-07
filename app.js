@@ -34,6 +34,7 @@ import communicationRoutes from "./src/routes/communication.routes.js";
 import trackingRoutes from "./src/routes/tracking.routes.js";
 import dispatchRoutes from "./src/routes/dispatch.routes.js";
 import manifestRoutes from "./src/routes/manifest.routes.js";
+import cashEntriesRoutes from "./src/routes/cash-entries.routes.js";
 import {
 	getFinancePageData,
 	createFinanceTransaction,
@@ -366,6 +367,16 @@ function createApp() {
 	);
 
 	app.get(
+		"/cash-ledger",
+		pageAuth("admin"),
+		(req, res) =>
+			res.render("admin/cash-ledger", {
+				title: "Cash Ledger | Go Delivery",
+				currentUser: req.user,
+			}),
+	);
+
+	app.get(
 		"/live-tracking",
 		pageAuth("admin"),
 		(req, res) => res.render("admin/live-tracking", {
@@ -656,6 +667,7 @@ function createApp() {
 	app.use('/api/tracking', csrfCookieMutations, trackingRoutes);
 	app.use('/api/dispatch', csrfCookieMutations, dispatchRoutes);
 	app.use("/api/manifest", manifestRoutes);
+	app.use("/api/cash-entries", cashEntriesRoutes);
 
 	app.get("/api/me", authMiddleware, getMe);
 	app.get(
