@@ -311,6 +311,31 @@ html[data-theme="dark"] ::-webkit-scrollbar-track {
 }
 
 /* Light-background chips: keep text readable on dark */
+/* Cash ledger */
+html[data-theme="dark"] .cl-page {
+	--cl-ink: var(--dk-text);
+	--cl-muted: var(--dk-muted);
+	--cl-line: var(--dk-border);
+	--cl-line-soft: #222c44;
+	--cl-input-line: var(--dk-border);
+	--cl-head: var(--dk-surface-2);
+	--cl-sub: #1a2236;
+	--cl-surface: var(--dk-surface);
+	--cl-in: #4ade80;
+	--cl-out: #f87171;
+}
+html[data-theme="dark"] .cl-page .cl-field input,
+html[data-theme="dark"] .cl-page .cl-field select {
+	background: var(--dk-bg);
+	color: var(--dk-text);
+}
+html[data-theme="dark"] .cl-page .cl-btn:not(.cl-btn-primary) {
+	background: var(--dk-surface-2);
+	color: var(--dk-text);
+}
+html[data-theme="dark"] .cl-page .cl-toggle span { color: var(--dk-muted); }
+html[data-theme="dark"] .cl-page .cl-toggle input:checked + span { color: #fff; }
+
 html[data-theme="dark"] .driver-badge {
 	background: var(--dk-surface-2);
 	color: var(--dk-text);
