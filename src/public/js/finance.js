@@ -720,7 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
 							<h1>Prepaid Advance Report</h1>
 							<p><strong>Advance #${p.number}</strong></p>
 						</div>
-						<div class="right"><img src="/assets/logogo-removebg-preview.png" alt="Logo"></div>
+						<div class="right"><img src="/assets/logogo-removebg-preview.png?v=2" alt="Logo"></div>
 					</div>
 
 					<div class="info-section">

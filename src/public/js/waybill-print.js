@@ -298,7 +298,7 @@
 
 			<div class="head">
 				<img class="logo"
-					src="/assets/logo-label.png"
+					src="/assets/logo-label.png?v=2"
 					alt="Logo"
 					onerror="this.style.display='none'">
 

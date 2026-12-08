@@ -640,7 +640,7 @@
 							<p><strong>Collection #${session.number}</strong></p>
 						</div>
 						<div class="right">
-							<img src="/assets/logogo-removebg-preview.png" alt="Logo">
+							<img src="/assets/logogo-removebg-preview.png?v=2" alt="Logo">
 						</div>
 					</div>
 

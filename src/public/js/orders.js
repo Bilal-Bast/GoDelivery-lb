@@ -2653,7 +2653,7 @@
                     <p>Print Date: ${new Date().toLocaleDateString(locale())}</p>
                 </div>
                 <div class="right">
-                    <img src="/assets/logogo-removebg-preview.png" alt="Logo">
+                    <img src="/assets/logogo-removebg-preview.png?v=2" alt="Logo">
                 </div>
             </div>
 
@@ -2791,7 +2791,7 @@
                     <p>Print Date: ${new Date().toLocaleDateString(locale())}</p>
                 </div>
                 <div class="right">
-                    <img src="/assets/logogo-removebg-preview.png" alt="Logo">
+                    <img src="/assets/logogo-removebg-preview.png?v=2" alt="Logo">
                 </div>
             </div>
 
@@ -3176,7 +3176,7 @@
 
 			<div class="head">
 				<img class="logo"
-					src="/assets/logo-label.png"
+					src="/assets/logo-label.png?v=2"
 					alt="Logo"
 					onerror="this.style.display='none'">
 
