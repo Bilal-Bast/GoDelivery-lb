@@ -73,7 +73,7 @@
 							<td>${escapeHtml(time)}</td>
 							<td>${escapeHtml(e.name)}</td>
 							<td class="${e.type === "CASH_IN" ? "cl-in" : "cl-out"}">${escapeHtml(t(e.type === "CASH_IN" ? "Cash in" : "Cash out"))}</td>
-							<td>${escapeHtml(t(e.method === "CASH" ? "Cash" : "Wish"))}</td>
+							<td>${escapeHtml(t(e.method === "CASH" ? "Cash" : "Whish"))}</td>
 							<td class="cl-num ${v >= 0 ? "cl-in" : "cl-out"}">${signed(v)}</td>
 							<td><button type="button" class="cl-del" data-id="${escapeHtml(e.id)}" aria-label="${escapeHtml(t("Delete"))}"><i class="bx bx-trash"></i></button></td>
 						</tr>`;
@@ -86,7 +86,7 @@
 						<thead><tr><th>${t("Time")}</th><th>${t("Name")}</th><th>${t("Type")}</th><th>${t("Method")}</th><th class="cl-num">${t("Amount")}</th><th></th></tr></thead>
 						<tbody>${rows}
 							<tr class="cl-sub"><td colspan="4">${escapeHtml(t("Cash subtotal"))}</td><td class="cl-num">${signed(net.CASH)}</td><td></td></tr>
-							<tr class="cl-sub"><td colspan="4">${escapeHtml(t("Wish subtotal"))}</td><td class="cl-num">${signed(net.WISH)}</td><td></td></tr>
+							<tr class="cl-sub"><td colspan="4">${escapeHtml(t("Whish subtotal"))}</td><td class="cl-num">${signed(net.WISH)}</td><td></td></tr>
 							<tr class="cl-total"><td colspan="4">${escapeHtml(t("Day total"))}</td><td class="cl-num ${net.all >= 0 ? "cl-in" : "cl-out"}">${signed(net.all)}</td><td></td></tr>
 						</tbody>
 					</table></div></section>`;
