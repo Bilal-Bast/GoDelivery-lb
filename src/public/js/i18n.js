@@ -14,6 +14,7 @@
 		"Clear filters": "مسح عوامل التصفية",
 		"Dates use the pickup event time. Orders without a pickup event stay visible when no pickup date filter is set.": "تعتمد التواريخ على وقت حدث الاستلام. تبقى الطلبات التي ليس لها حدث استلام ظاهرة ما لم يتم تحديد تصفية لتاريخ الاستلام.",
 		"Driver Manifest": "كشف السائقين",
+		"Live Tracking": "التتبع المباشر",
 		"Cash Ledger": "دفتر النقد",
 		"Cash in": "إدخال نقد",
 		"Cash out": "إخراج نقد",
