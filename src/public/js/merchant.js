@@ -1525,6 +1525,72 @@ function setupSettings() {
 		}
 	}
 
+	// Shopify connection
+	(() => {
+		const status = document.getElementById("shopifyStatus");
+		if (!status) return;
+		const domainInput = document.getElementById("shopifyDomain");
+		const secretInput = document.getElementById("shopifySecret");
+		const urlField = document.getElementById("shopifyUrlField");
+		const urlInput = document.getElementById("shopifyWebhookUrl");
+		const saveBtn = document.getElementById("shopifySaveBtn");
+		const disconnectBtn = document.getElementById("shopifyDisconnectBtn");
+		const msg = document.getElementById("shopifyMessage");
+
+		function render(info) {
+			const connected = !!info.connected;
+			status.textContent = connected
+				? `Connected to ${info.shopDomain}${info.enabled ? "" : " (paused)"} — secret ending ${info.secretHint}`
+				: "Not connected. Orders placed in your Shopify store will be created here automatically.";
+			if (connected) domainInput.value = info.shopDomain;
+			secretInput.value = "";
+			secretInput.placeholder = connected ? "Leave empty to keep the current secret" : "Paste the secret from Shopify";
+			urlField.style.display = connected ? "" : "none";
+			urlInput.value = connected ? info.webhookUrl : "";
+			disconnectBtn.style.display = connected ? "" : "none";
+		}
+
+		function show(text, ok) {
+			msg.className = ok ? "message success" : "message error";
+			msg.textContent = text;
+		}
+
+		async function call(method, body) {
+			const res = await fetch(`${API}/integrations/shopify`, {
+				method,
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+				body: body ? JSON.stringify(body) : undefined,
+			});
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) throw new Error(data.error || "Request failed");
+			return data;
+		}
+
+		call("GET").then(render).catch(() => { status.textContent = "Could not load Shopify settings"; });
+
+		saveBtn.addEventListener("click", async () => {
+			msg.className = "message";
+			try {
+				render(await call("PUT", { shopDomain: domainInput.value, webhookSecret: secretInput.value }));
+				show("Shopify connection saved", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		disconnectBtn.addEventListener("click", async () => {
+			if (!confirm("Disconnect Shopify? New Shopify orders will no longer be imported.")) return;
+			try {
+				render(await call("DELETE"));
+				domainInput.value = "";
+				show("Shopify disconnected", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+	})();
+
 	// Password change
 	document
 		.getElementById("changePasswordBtn")

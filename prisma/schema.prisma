@@ -52,6 +52,7 @@ model User {
 
   // Relations
   deliveryCharges DeliveryCharge[]
+  shopifyConnection ShopifyConnection?
 
   merchantOrders Order[] @relation("MerchantOrders")
 
@@ -175,9 +176,16 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Set for orders imported from an external store (e.g. "shopify") so a retried
+  // webhook cannot create the same order twice.
+  externalSource String?
+  externalId     String?
+
   whatsappSent      Boolean   @default(false)
   whatsappSentAt    DateTime?
   whatsappMessageId String?
+
+  @@unique([externalSource, externalId])
 }
 
 model OrderHistory {
@@ -542,3 +550,25 @@ model CashEntry {
   @@index([createdAt])
   @@index([name])
 }
+
+model ShopifyConnection {
+  id String @id @default(cuid())
+
+  merchantId String @unique
+  merchant   User   @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  // Random, unguessable path segment of the webhook URL given to the merchant.
+  webhookToken String @unique
+
+  shopDomain String
+
+  // Shopify's webhook signing secret, used to verify X-Shopify-Hmac-Sha256.
+  // Never sent back to the client after it is saved.
+  webhookSecret String
+
+  enabled Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+

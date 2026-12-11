@@ -437,6 +437,29 @@ block content
 								tr
 									td.empty-state(colspan="2") Loading...
 
+				// Shopify
+				div.card-container
+					h3.card-title
+						i.bx.bx-store
+						|  Shopify
+					p#shopifyStatus.shopify-hint Loading...
+					div.form-field
+						label.form-label Shop domain
+						input#shopifyDomain.form-input(type="text" placeholder="your-store.myshopify.com" autocomplete="off")
+					div.form-field(style="margin-top: 12px")
+						label.form-label Webhook signing secret
+						input#shopifySecret.form-input(type="password" placeholder="Paste the secret from Shopify" autocomplete="off")
+					div.form-field#shopifyUrlField(style="margin-top: 12px; display: none")
+						label.form-label Webhook URL (paste into Shopify, event: Order creation)
+						input#shopifyWebhookUrl.form-input(type="text" readonly)
+					button.submit-btn#shopifySaveBtn(style="margin-top: 16px")
+						i.bx.bx-save
+						|  Save
+					button.submit-btn#shopifyDisconnectBtn(style="margin-top: 8px; display: none; background: #ef4444")
+						i.bx.bx-unlink
+						|  Disconnect
+					div.message#shopifyMessage
+
 				// Change Password
 				div.card-container
 					h3.card-title

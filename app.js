@@ -32,6 +32,7 @@ import analyticsReportRoutes from "./src/routes/analytics-report.routes.js";
 import notificationRoutes from "./src/routes/notification.routes.js";
 import communicationRoutes from "./src/routes/communication.routes.js";
 import trackingRoutes from "./src/routes/tracking.routes.js";
+import { shopifyWebhookRouter, shopifyConnectionRouter } from "./src/routes/shopify.routes.js";
 import dispatchRoutes from "./src/routes/dispatch.routes.js";
 import manifestRoutes from "./src/routes/manifest.routes.js";
 import cashEntriesRoutes from "./src/routes/cash-entries.routes.js";
@@ -92,7 +93,12 @@ function createApp() {
 	app.set("views", resolve("src/views"));
 
 	app.use(compression());
-	app.use(express.json());
+	app.use(express.json({
+		// Shopify signs the exact bytes it sends, so keep them for HMAC checks.
+		verify: (req, _res, buf) => {
+			if (req.originalUrl.startsWith("/api/integrations/shopify/webhook/")) req.rawBody = buf;
+		},
+	}));
 	app.use(express.urlencoded({ extended: true }));
 	app.use(cookieParser());
 
@@ -639,6 +645,8 @@ function createApp() {
 		}
 	});
 
+	app.use("/api/integrations/shopify", shopifyWebhookRouter);
+
 	// Apply request sanitizer to all API routes
 	app.use("/api/", sanitizeRequest);
 
@@ -666,6 +674,7 @@ function createApp() {
 	};
 	app.use('/api/tracking', csrfCookieMutations, trackingRoutes);
 	app.use('/api/dispatch', csrfCookieMutations, dispatchRoutes);
+	app.use('/api/integrations/shopify', shopifyConnectionRouter);
 	app.use("/api/manifest", manifestRoutes);
 	app.use("/api/cash-entries", cashEntriesRoutes);
 
