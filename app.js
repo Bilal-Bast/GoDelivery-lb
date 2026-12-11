@@ -33,6 +33,7 @@ import notificationRoutes from "./src/routes/notification.routes.js";
 import communicationRoutes from "./src/routes/communication.routes.js";
 import trackingRoutes from "./src/routes/tracking.routes.js";
 import { shopifyWebhookRouter, shopifyConnectionRouter } from "./src/routes/shopify.routes.js";
+import { wooWebhookRouter, wooConnectionRouter } from "./src/routes/woocommerce.routes.js";
 import dispatchRoutes from "./src/routes/dispatch.routes.js";
 import manifestRoutes from "./src/routes/manifest.routes.js";
 import cashEntriesRoutes from "./src/routes/cash-entries.routes.js";
@@ -94,9 +95,9 @@ function createApp() {
 
 	app.use(compression());
 	app.use(express.json({
-		// Shopify signs the exact bytes it sends, so keep them for HMAC checks.
+		// Shopify and WooCommerce sign the exact bytes they send, so keep them for HMAC checks.
 		verify: (req, _res, buf) => {
-			if (req.originalUrl.startsWith("/api/integrations/shopify/webhook/")) req.rawBody = buf;
+			if (/^\/api\/integrations\/(shopify|woocommerce)\/webhook\//.test(req.originalUrl)) req.rawBody = buf;
 		},
 	}));
 	app.use(express.urlencoded({ extended: true }));
@@ -646,6 +647,7 @@ function createApp() {
 	});
 
 	app.use("/api/integrations/shopify", shopifyWebhookRouter);
+	app.use("/api/integrations/woocommerce", wooWebhookRouter);
 
 	// Apply request sanitizer to all API routes
 	app.use("/api/", sanitizeRequest);
@@ -675,6 +677,7 @@ function createApp() {
 	app.use('/api/tracking', csrfCookieMutations, trackingRoutes);
 	app.use('/api/dispatch', csrfCookieMutations, dispatchRoutes);
 	app.use('/api/integrations/shopify', shopifyConnectionRouter);
+	app.use('/api/integrations/woocommerce', wooConnectionRouter);
 	app.use("/api/manifest", manifestRoutes);
 	app.use("/api/cash-entries", cashEntriesRoutes);
 

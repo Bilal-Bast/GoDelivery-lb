@@ -1591,6 +1591,96 @@ function setupSettings() {
 		});
 	})();
 
+	// WordPress / WooCommerce connection
+	(() => {
+		const status = document.getElementById("wooStatus");
+		if (!status) return;
+		const siteInput = document.getElementById("wooSiteUrl");
+		const connectedFields = document.getElementById("wooConnectedFields");
+		const urlInput = document.getElementById("wooWebhookUrl");
+		const secretInput = document.getElementById("wooSecret");
+		const saveBtn = document.getElementById("wooSaveBtn");
+		const regenerateBtn = document.getElementById("wooRegenerateBtn");
+		const disconnectBtn = document.getElementById("wooDisconnectBtn");
+		const msg = document.getElementById("wooMessage");
+
+		function render(info) {
+			const connected = !!info.connected;
+			status.textContent = connected
+				? `Connected to ${info.siteUrl}${info.enabled ? "" : " (paused)"}`
+				: "Not connected. Orders placed on your WordPress (WooCommerce) website will be created here automatically.";
+			siteInput.value = connected ? info.siteUrl : siteInput.value;
+			connectedFields.style.display = connected ? "" : "none";
+			urlInput.value = connected ? info.webhookUrl : "";
+			secretInput.value = connected ? info.webhookSecret : "";
+			regenerateBtn.style.display = connected ? "" : "none";
+			disconnectBtn.style.display = connected ? "" : "none";
+		}
+
+		function show(text, ok) {
+			msg.className = ok ? "message success" : "message error";
+			msg.textContent = text;
+		}
+
+		async function call(method, path = "", body) {
+			const res = await fetch(`${API}/integrations/woocommerce${path}`, {
+				method,
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+				body: body ? JSON.stringify(body) : undefined,
+			});
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) throw new Error(data.error || "Request failed");
+			return data;
+		}
+
+		call("GET").then(render).catch(() => { status.textContent = "Could not load WooCommerce settings"; });
+
+		saveBtn.addEventListener("click", async () => {
+			msg.className = "message";
+			try {
+				render(await call("PUT", "", { siteUrl: siteInput.value }));
+				show("Website connected. Now add the webhooks in WooCommerce.", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		regenerateBtn.addEventListener("click", async () => {
+			if (!confirm("Create a new secret? You must paste it into both WooCommerce webhooks, or orders will stop arriving.")) return;
+			try {
+				render(await call("POST", "/regenerate-secret"));
+				show("New secret created. Update it in WooCommerce.", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		disconnectBtn.addEventListener("click", async () => {
+			if (!confirm("Disconnect your website? New website orders will no longer be imported.")) return;
+			try {
+				render(await call("DELETE"));
+				siteInput.value = "";
+				show("Website disconnected", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		document.querySelectorAll(".woo-copy-btn").forEach((btn) => {
+			btn.addEventListener("click", async () => {
+				const input = document.getElementById(btn.dataset.copy);
+				try {
+					await navigator.clipboard.writeText(input.value);
+				} catch {
+					input.select();
+					document.execCommand("copy");
+				}
+				show("Copied", true);
+			});
+		});
+	})();
+
 	// Password change
 	document
 		.getElementById("changePasswordBtn")

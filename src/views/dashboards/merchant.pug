@@ -460,6 +460,43 @@ block content
 						|  Disconnect
 					div.message#shopifyMessage
 
+				// WordPress / WooCommerce
+				div.card-container
+					h3.card-title
+						i.bx.bxl-wordpress
+						|  WordPress (WooCommerce)
+					p#wooStatus.shopify-hint Loading...
+					div.form-field
+						label.form-label Website address
+						input#wooSiteUrl.form-input(type="url" placeholder="https://your-store.com" autocomplete="off")
+					div#wooConnectedFields(style="display: none")
+						div.form-field(style="margin-top: 12px")
+							label.form-label Delivery URL
+							div(style="display: flex; gap: 8px")
+								input#wooWebhookUrl.form-input(type="text" readonly data-no-translate)
+								button.submit-btn.woo-copy-btn(type="button" data-copy="wooWebhookUrl" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+									i.bx.bx-copy
+						div.form-field(style="margin-top: 12px")
+							label.form-label Secret
+							div(style="display: flex; gap: 8px")
+								input#wooSecret.form-input(type="text" readonly data-no-translate)
+								button.submit-btn.woo-copy-btn(type="button" data-copy="wooSecret" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+									i.bx.bx-copy
+						ol.woo-steps(style="margin: 14px 0 0 18px; font-size: 13px; line-height: 1.7; color: var(--text-muted, #64748b)")
+							li In WordPress, open WooCommerce → Settings → Advanced → Webhooks → Add webhook.
+							li Status: Active. Topic: Order created. Paste the Delivery URL and the Secret, then Save webhook.
+							li Add a second webhook the same way with Topic: Order updated.
+					button.submit-btn#wooSaveBtn(style="margin-top: 16px")
+						i.bx.bx-save
+						|  Save
+					button.submit-btn#wooRegenerateBtn(style="margin-top: 8px; display: none; background: #64748b")
+						i.bx.bx-refresh
+						|  New secret
+					button.submit-btn#wooDisconnectBtn(style="margin-top: 8px; display: none; background: #ef4444")
+						i.bx.bx-unlink
+						|  Disconnect
+					div.message#wooMessage
+
 				// Change Password
 				div.card-container
 					h3.card-title
