@@ -543,12 +543,22 @@ model CashEntry {
   method CashEntryMethod
   amount Float
 
+  // Set only for expenses (always CASH_OUT): "salary", "fuel", "wifi", "rent",
+  // or a custom expense name typed by the admin.
+  category String?
+
+  // The day the money actually moved; may be backdated. createdAt stays the
+  // moment the entry was recorded.
+  occurredAt DateTime @default(now())
+
   createdAt DateTime @default(now())
 
   createdById String?
   createdBy   User?   @relation("CreatedCashEntries", fields: [createdById], references: [id])
 
   @@index([createdAt])
+  @@index([occurredAt])
+  @@index([category])
   @@index([name])
 }
 

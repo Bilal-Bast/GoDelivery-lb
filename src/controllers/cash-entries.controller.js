@@ -1,51 +1,44 @@
 import prisma from "../config/prisma.js";
-
-const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TYPES = ["CASH_IN", "CASH_OUT"];
-const METHODS = ["CASH", "WISH"];
-
-// Converts a local calendar day (YYYY-MM-DD) to a UTC Date using the client's
-// timezone offset (minutes, as returned by Date#getTimezoneOffset).
-function localDayStart(day, tzOffset) {
-	const [y, m, d] = day.split("-").map(Number);
-	return new Date(Date.UTC(y, m - 1, d) + tzOffset * 60000);
-}
+import {
+	BUILT_IN_CATEGORIES,
+	buildListWhere,
+	localDayStart,
+	parseEntryInput,
+	parseSummaryQuery,
+	parseTz,
+	summarizeExpenses,
+} from "../services/cash-ledger.service.js";
 
 function toDto(entry) {
 	return {
 		id: entry.id,
 		name: entry.name,
 		type: entry.type,
+		category: entry.category || null,
 		method: entry.method,
 		amount: entry.amount,
+		occurredAt: entry.occurredAt.toISOString(),
 		createdAt: entry.createdAt.toISOString(),
 		createdBy: entry.createdBy?.username || "",
 	};
 }
 
-// GET /api/cash-entries?q=&from=YYYY-MM-DD&to=YYYY-MM-DD&tz=<offset minutes>
+// GET /api/cash-entries?q=&kind=&from=YYYY-MM-DD&to=YYYY-MM-DD&tz=<offset minutes>
+//   kind: CASH_IN | CASH_OUT (includes expenses) | EXPENSE, empty = all
 export async function listCashEntries(req, res) {
-	const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 120) : "";
-	const from = typeof req.query.from === "string" ? req.query.from : "";
-	const to = typeof req.query.to === "string" ? req.query.to : "";
-	const tz = Number.parseInt(req.query.tz, 10);
-	const tzOffset = Number.isFinite(tz) && Math.abs(tz) <= 840 ? tz : 0;
-
-	if ((from && !DAY_RE.test(from)) || (to && !DAY_RE.test(to))) {
-		return res.status(400).json({ error: "from/to must be YYYY-MM-DD" });
-	}
-
-	const where = {};
-	if (q) where.name = { contains: q, mode: "insensitive" };
-	if (from || to) {
-		where.createdAt = {};
-		if (from) where.createdAt.gte = localDayStart(from, tzOffset);
-		if (to) where.createdAt.lt = new Date(localDayStart(to, tzOffset).getTime() + 86400000);
-	}
+	const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+	const { where, error } = buildListWhere({
+		q: str(req.query.q, 120),
+		kind: str(req.query.kind, 20),
+		from: str(req.query.from, 10),
+		to: str(req.query.to, 10),
+		tzOffset: parseTz(req.query.tz),
+	});
+	if (error) return res.status(400).json({ error });
 
 	const entries = await prisma.cashEntry.findMany({
 		where,
-		orderBy: { createdAt: "desc" },
+		orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
 		take: 5000,
 		include: { createdBy: { select: { username: true } } },
 	});
@@ -53,29 +46,56 @@ export async function listCashEntries(req, res) {
 }
 
 // POST /api/cash-entries
+//   { kind: CASH_IN|CASH_OUT|EXPENSE, name, category?, method, amount, date?, tz? }
 export async function createCashEntry(req, res) {
-	const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
-	const { type, method } = req.body || {};
-	const amount = Number(req.body?.amount);
-
-	if (!name || name.length > 120) return res.status(400).json({ error: "Name is required (max 120 characters)" });
-	if (!TYPES.includes(type)) return res.status(400).json({ error: "type must be CASH_IN or CASH_OUT" });
-	if (!METHODS.includes(method)) return res.status(400).json({ error: "method must be CASH or WISH" });
-	if (!Number.isFinite(amount) || amount <= 0 || amount > 1e12) {
-		return res.status(400).json({ error: "amount must be a number greater than 0" });
-	}
+	const { data, error } = parseEntryInput(req.body, { tzOffset: parseTz(req.body?.tz) });
+	if (error) return res.status(400).json({ error });
 
 	const entry = await prisma.cashEntry.create({
 		data: {
-			name,
-			type,
-			method,
-			amount,
+			...data,
 			createdBy: req.user?.id ? { connect: { id: req.user.id } } : undefined,
 		},
 		include: { createdBy: { select: { username: true } } },
 	});
 	res.status(201).json({ entry: toDto(entry) });
+}
+
+// GET /api/cash-entries/expense-categories -> custom expense types used before
+export async function listExpenseCategories(_req, res) {
+	const rows = await prisma.cashEntry.groupBy({
+		by: ["category"],
+		where: { category: { not: null, notIn: BUILT_IN_CATEGORIES } },
+		_count: { _all: true },
+		orderBy: { _count: { category: "desc" } },
+		take: 100,
+	});
+	// Merge spellings that differ only by case ("Generator" / "generator").
+	const seen = new Map();
+	for (const row of rows) {
+		const key = row.category.toLowerCase();
+		if (!seen.has(key)) seen.set(key, row.category);
+	}
+	res.json({ builtIn: BUILT_IN_CATEGORIES, custom: [...seen.values()] });
+}
+
+// GET /api/cash-entries/expenses/summary?group=day|week|month&from=&to=&tz=
+export async function expensesSummary(req, res) {
+	const parsed = parseSummaryQuery(req.query);
+	if (parsed.error) return res.status(400).json({ error: parsed.error });
+	const { from, to, tzOffset } = parsed;
+
+	const entries = await prisma.cashEntry.findMany({
+		where: {
+			category: { not: null },
+			occurredAt: {
+				gte: localDayStart(from, tzOffset),
+				lt: new Date(localDayStart(to, tzOffset).getTime() + 86400000),
+			},
+		},
+		select: { occurredAt: true, amount: true, category: true },
+	});
+	res.json(summarizeExpenses(entries, parsed));
 }
 
 // DELETE /api/cash-entries/:id

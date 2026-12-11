@@ -3,7 +3,7 @@ extends ../layout
 block head
 	link(href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" media="print" onload="this.media='all'")
 	link(rel="stylesheet" href="/css/admin.css")
-	link(rel="stylesheet" href="/css/cash-ledger.css?v=2")
+	link(rel="stylesheet" href="/css/cash-ledger.css?v=3")
 	link(rel="shortcut icon" href="/assets/logogo-removebg-preview.png?v=2" type="image/x-icon")
 
 block content
@@ -18,18 +18,35 @@ block content
 					|  Cash Ledger
 
 			form#clForm.cl-card.cl-form(autocomplete="off")
-				label.cl-field.cl-grow(for="clName")
-					span Name
-					input#clName(type="text" maxlength="120" required placeholder="Person or reason")
 				div.cl-field
 					span Type
-					div.cl-toggle
+					div.cl-toggle.cl-kind
 						label
-							input(type="radio" name="clType" value="CASH_IN" checked)
+							input(type="radio" name="clKind" value="CASH_IN" checked)
 							span Cash in
 						label
-							input(type="radio" name="clType" value="CASH_OUT")
+							input(type="radio" name="clKind" value="CASH_OUT")
 							span Cash out
+						label.cl-kind-expense
+							input(type="radio" name="clKind" value="EXPENSE")
+							span Expense
+				label.cl-field(for="clDate")
+					span Date
+					input#clDate(type="date" required)
+				label.cl-field.cl-expense-only(for="clCategory" hidden)
+					span Expense type
+					select#clCategory
+						option(value="salary") Salary
+						option(value="fuel") Fuel
+						option(value="wifi") Wifi
+						option(value="rent") Rent
+						option(value="__new") + New expense type…
+				label.cl-field.cl-new-category(for="clNewCategory" hidden)
+					span New expense type
+					input#clNewCategory(type="text" maxlength="60" placeholder="e.g. Electricity")
+				label.cl-field.cl-grow(for="clName")
+					span#clNameLabel Name
+					input#clName(type="text" maxlength="120" placeholder="Person or reason")
 				label.cl-field(for="clAmount")
 					span Amount
 					input#clAmount(type="number" min="0.01" step="any" required placeholder="0.00" inputmode="decimal")
@@ -42,22 +59,60 @@ block content
 					i.bx.bx-plus(aria-hidden="true")
 					|  Add entry
 				p#clFormError.cl-error(role="alert" hidden)
+				p#clFormNote.cl-note(role="status" hidden)
 
-			section.cl-card.cl-filters(aria-label="Filter entries")
-				label.cl-field.cl-grow(for="clSearch")
-					span Search name
-					input#clSearch(type="search" maxlength="120" placeholder="Search by name…")
-				label.cl-field(for="clFrom")
-					span From
-					input#clFrom(type="date")
-				label.cl-field(for="clTo")
-					span To
-					input#clTo(type="date")
-				button#clToday.cl-btn(type="button") Today
-				button#clClear.cl-btn.cl-btn-subtle(type="button") Clear
+			div.cl-tabs(role="tablist")
+				button#clTabLedger.cl-tab(type="button" role="tab" aria-selected="true" aria-controls="clLedgerPanel") Ledger
+				button#clTabExpenses.cl-tab(type="button" role="tab" aria-selected="false" aria-controls="clExpensesPanel") Expenses report
 
-			p#clStatus.cl-status(role="status" aria-live="polite")
-			div#clGroups
+			section#clLedgerPanel(role="tabpanel" aria-labelledby="clTabLedger")
+				section.cl-card.cl-filters(aria-label="Filter entries")
+					label.cl-field.cl-grow(for="clSearch")
+						span Search name, expense or amount
+						input#clSearch(type="search" maxlength="120" placeholder="e.g. Ali, fuel or 50")
+					label.cl-field(for="clTypeFilter")
+						span Show
+						select#clTypeFilter
+							option(value="") Cash in and cash out
+							option(value="CASH_IN") Cash in only
+							option(value="CASH_OUT") Cash out only
+							option(value="EXPENSE") Expenses only
+					label.cl-field(for="clFrom")
+						span From
+						input#clFrom(type="date")
+					label.cl-field(for="clTo")
+						span To
+						input#clTo(type="date")
+					button#clToday.cl-btn(type="button") Today
+					button#clClear.cl-btn.cl-btn-subtle(type="button") Clear
+
+				p#clStatus.cl-status(role="status" aria-live="polite")
+				div#clGroups
+
+			section#clExpensesPanel(role="tabpanel" aria-labelledby="clTabExpenses" hidden)
+				section.cl-card.cl-filters(aria-label="Expenses report options")
+					div.cl-field
+						span Group by
+						div.cl-toggle.cl-group
+							label
+								input(type="radio" name="clGroup" value="day" checked)
+								span Day
+							label
+								input(type="radio" name="clGroup" value="week")
+								span Week
+							label
+								input(type="radio" name="clGroup" value="month")
+								span Month
+					label.cl-field(for="clExpFrom")
+						span From
+						input#clExpFrom(type="date")
+					label.cl-field(for="clExpTo")
+						span To
+						input#clExpTo(type="date")
+					button#clExpReset.cl-btn.cl-btn-subtle(type="button") Default range
+				p#clExpStatus.cl-status(role="status" aria-live="polite")
+				div#clExpTotals.cl-exp-totals
+				div#clExpTable
 
 		script(src="/js/admin.js")
-		script(src="/js/cash-ledger.js?v=2")
+		script(src="/js/cash-ledger.js?v=3")

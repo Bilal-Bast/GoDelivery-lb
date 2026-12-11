@@ -35,3 +35,24 @@
 .cl-total td { background: var(--cl-head); font-weight: 800; border-bottom: 0; }
 .cl-sub td { color: var(--cl-muted); font-size: .85rem; background: var(--cl-sub); }
 .cl-empty { text-align: center; color: var(--cl-muted); padding: 40px 0; }
+.cl-page [hidden] { display: none !important; }
+.cl-muted { color: var(--cl-muted); font-weight: 400; }
+.cl-note { flex-basis: 100%; margin: 0; color: var(--cl-in); font-size: .85rem; }
+.cl-toggle label + label { border-inline-start: 1px solid var(--cl-input-line); }
+.cl-kind label:nth-child(2) input:checked + span { background: #d64545; }
+.cl-kind label.cl-kind-expense input:checked + span { background: #b45309; }
+.cl-group label:last-child input:checked + span { background: #3269d6; }
+.cl-chip { display: inline-block; padding: 2px 8px; margin-inline-start: 4px; border-radius: 999px; background: var(--cl-head); border: 1px solid var(--cl-line); color: var(--cl-ink); font-size: .78rem; font-weight: 600; }
+.cl-tabs { display: flex; gap: 6px; margin: 4px 0 14px; border-bottom: 1px solid var(--cl-line); }
+.cl-tab { padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-weight: 700; color: var(--cl-muted); cursor: pointer; margin-bottom: -1px; }
+.cl-tab[aria-selected="true"] { color: #3269d6; border-bottom-color: #3269d6; }
+.cl-exp-totals { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.cl-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; min-width: 120px; background: var(--cl-surface); border: 1px solid var(--cl-line); border-radius: 12px; }
+.cl-stat span { font-size: .75rem; font-weight: 600; color: var(--cl-muted); text-transform: uppercase; letter-spacing: .05em; }
+.cl-stat b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.cl-stat-main { border-color: #b45309; }
+.cl-stat-main b { color: #b45309; }
+.cl-exp-table .cl-zero td { color: var(--cl-muted); }
+.cl-bar-cell { position: relative; min-width: 140px; }
+.cl-bar-cell b { position: relative; }
+.cl-bar { position: absolute; inset-block: 6px; inset-inline-end: 12px; max-width: calc(100% - 24px); border-radius: 6px; background: rgba(180, 83, 9, .14); }

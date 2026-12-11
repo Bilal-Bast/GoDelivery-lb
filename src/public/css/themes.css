@@ -572,3 +572,7 @@ html[data-theme="cukur"] body::after {
 		height: 70px;
 	}
 }
+html[data-theme="dark"] .cl-page .cl-tab[aria-selected="true"] { color: #8fb0ff; border-bottom-color: #8fb0ff; }
+html[data-theme="dark"] .cl-page .cl-stat-main b { color: #fbbf24; }
+html[data-theme="dark"] .cl-page .cl-stat-main { border-color: #b45309; }
+html[data-theme="dark"] .cl-page .cl-bar { background: rgba(251, 191, 36, .16); }

@@ -5,12 +5,17 @@ import {
 	listCashEntries,
 	createCashEntry,
 	deleteCashEntry,
+	expensesSummary,
+	listExpenseCategories,
 } from "../controllers/cash-entries.controller.js";
 
 const router = Router();
 
-router.get("/", authMiddleware, authorize("admin"), asyncHandler(listCashEntries));
-router.post("/", authMiddleware, authorize("admin"), asyncHandler(createCashEntry));
-router.delete("/:id", authMiddleware, authorize("admin"), asyncHandler(deleteCashEntry));
+router.use(authMiddleware, authorize("admin"));
+router.get("/", asyncHandler(listCashEntries));
+router.post("/", asyncHandler(createCashEntry));
+router.get("/expense-categories", asyncHandler(listExpenseCategories));
+router.get("/expenses/summary", asyncHandler(expensesSummary));
+router.delete("/:id", asyncHandler(deleteCashEntry));
 
 export default router;
