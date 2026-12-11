@@ -454,6 +454,37 @@ body {
 	line-height: 1.4;
 }
 
+.customer-phone {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 6px;
+}
+.customer-phone a {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	padding: 4px 10px;
+	border-radius: 999px;
+}
+.info-row .customer-phone i {
+	font-size: 16px;
+	margin-top: 0;
+	color: inherit;
+}
+.phone-call-link {
+	color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.phone-wa-link {
+	color: #fff;
+	background: #25d366;
+}
+
 .order-footer {
 	padding: 15px 20px;
 	border-top: 1px solid var(--border);

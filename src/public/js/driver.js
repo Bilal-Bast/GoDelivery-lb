@@ -267,6 +267,33 @@ function formatDeliveryAddress(loc) {
 	return escapeHtml(addr || place) || "—";
 }
 
+// Lebanese numbers are often saved locally ("03 123 456", "70123456"); WhatsApp
+// needs the international form without "+" (e.g. 96170123456).
+const DEFAULT_PHONE_COUNTRY_CODE = "961";
+
+function toWhatsAppNumber(phone) {
+	const raw = String(phone || "").trim();
+	let digits = raw.replace(/\D/g, "");
+	if (digits.length < 7) return null;
+	if (raw.startsWith("+")) return digits;
+	if (digits.startsWith("00")) return digits.slice(2);
+	if (digits.startsWith(DEFAULT_PHONE_COUNTRY_CODE) && digits.length >= 10) return digits;
+	digits = digits.replace(/^0+/, "");
+	return digits ? DEFAULT_PHONE_COUNTRY_CODE + digits : null;
+}
+
+// Tap the number to call; the green button opens a WhatsApp chat.
+function buildPhoneLinks(phone) {
+	const label = escapeHtml(phone || "—");
+	const dial = String(phone || "").replace(/[^\d+]/g, "");
+	const wa = toWhatsAppNumber(phone);
+	if (!dial || !wa) return `<span class="customer-phone">${label}</span>`;
+	return `<span class="customer-phone">
+		<a href="tel:${dial}" class="phone-call-link"><i class='bx bx-phone'></i>${label}</a>
+		<a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="phone-wa-link" title="WhatsApp" aria-label="Open WhatsApp chat"><i class='bx bxl-whatsapp'></i>WhatsApp</a>
+	</span>`;
+}
+
 function escapeHtml(value) {
 	const div = document.createElement("div");
 	div.textContent = value == null ? "" : String(value);
@@ -403,7 +430,7 @@ function buildOrderCard(order) {
 			<span class="status-badge ${sClassMap[order.s]}">${statusMap[order.s]}</span>
 		</div>
 		<div class="order-body">
-			<div class="info-row"><i class='bx bx-user'></i><div class="info-text"><h4>Customer Name</h4><p>${order.c.f} ${order.c.l || ""}<br><span style="color:var(--accent);font-size:13px;font-weight:600;"><a href="tel:${order.c.p}" style="text-decoration:none;color:inherit;">${order.c.p}</a></span></p></div></div>
+			<div class="info-row"><i class='bx bx-user'></i><div class="info-text"><h4>Customer Name</h4><p>${escapeHtml(order.c.f)} ${escapeHtml(order.c.l || "")}<br>${buildPhoneLinks(order.c.p)}</p></div></div>
 			<div class="info-row"><i class='bx bx-map'></i><div class="info-text"><h4>Delivery Address</h4><p>${formatDeliveryAddress(order.c.loc)}</p></div></div>
 			<div class="info-row" style="margin-bottom:0;"><i class='bx bx-money'></i><div class="info-text"><h4>To Collect</h4><p style="font-weight:700;color:var(--success)">$${order.pr.t}</p></div></div>
 		</div>`;
