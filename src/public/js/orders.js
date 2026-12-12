@@ -4369,7 +4369,7 @@ ${body}
 			debounceTimer = setTimeout(async () => {
 				try {
 					const res = await fetch(
-						`${API_BASE_URL}/orders/track/${encodeURIComponent(orderId)}`,
+						`${API_BASE_URL}/orders/${encodeURIComponent(orderId)}`,
 					);
 					if (!res.ok) throw new Error("Not found");
 					const order = await res.json();

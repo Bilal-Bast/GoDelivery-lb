@@ -98,14 +98,28 @@ function orderHistoryFromPrisma(entry) {
 
 // Public tracking deliberately omits merchant identity, finance/settlement
 // data, internal notes, actors, locations and audit metadata.
+// The public tracking endpoint needs no login and order IDs are sequential, so
+// anyone can walk through them. Never return a full customer name or phone
+// there: only enough for the customer to recognize their own order.
+function maskLastName(lastName) {
+	const initial = String(lastName || "").trim().charAt(0);
+	return initial ? `${initial.toUpperCase()}.` : "";
+}
+
+function maskPhone(phone) {
+	const digits = String(phone || "").replace(/\D/g, "");
+	if (digits.length < 4) return "";
+	return `•••• ${digits.slice(-2)}`;
+}
+
 function publicTrackingFromPrisma(order, history = []) {
 	return {
 		id: order.id,
 		s: statusEnumToNumber[order.status] ?? 0,
 		c: {
 			f: order.customerFirstName || "",
-			l: order.customerLastName || "",
-			p: order.customerPhone || "",
+			l: maskLastName(order.customerLastName),
+			p: maskPhone(order.customerPhone),
 			loc: { d: order.district || "", cty: order.city || "" },
 		},
 		pr: { t: order.total ?? 0 },
