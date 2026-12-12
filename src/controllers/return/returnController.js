@@ -1,6 +1,7 @@
 import prisma from "../../config/prisma.js";
 import { notificationEvent } from "../../services/notification-events.service.js";
 import { notifications } from "../../services/notification.service.js";
+import { notifyOrdersChanged } from "../../services/merchant-webhook.service.js";
 import {
 	COLORS,
 	createReportDoc,
@@ -340,6 +341,8 @@ export const createReturn = async (req, res) => {
 		});
 
 		notifications.afterCommit([notificationEvent("ORDER_RETURNED", "return", String(created.id), [{ role: "MERCHANT", id: merchant.id }])]);
+		// Returned orders that were closed out as Paid changed status.
+		notifyOrdersChanged(created.orders.map((row) => row.orderId));
 		return res.status(201).json({
 			message: "Return recorded successfully",
 			data: created,

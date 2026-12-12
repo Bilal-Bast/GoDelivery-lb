@@ -9,7 +9,7 @@ module.exports = {
 		{
 			type: "category",
 			label: "API",
-			items: ["openapi"],
+			items: ["merchant-api", "openapi"],
 		},
 	],
 };

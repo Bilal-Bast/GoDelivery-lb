@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { removeOrderFromCollectionHistory } from "./collection-history.service.js";
+import { notifyOrdersChanged } from "./merchant-webhook.service.js";
 
 class SettlementValidationError extends Error {
 	constructor(message, statusCode = 400) {
@@ -364,7 +365,7 @@ async function createCollectionSettlement({
 	paymentMethod = "CASH",
 }) {
 	const requestedIds = normalizeOrderIds(orderIds);
-	return runSerializableWithRetry(prisma, async (tx) => {
+	const result = await runSerializableWithRetry(prisma, async (tx) => {
 		const preview = await previewCollectionSettlement({
 			prisma: tx,
 			driver,
@@ -461,6 +462,9 @@ async function createCollectionSettlement({
 			netAmount,
 		};
 	});
+	// Orders are now COLLECTED; tell merchants who subscribed to status webhooks.
+	notifyOrdersChanged(result.orderIds);
+	return result;
 }
 
 async function createPaymentSettlement({
@@ -477,7 +481,7 @@ async function createPaymentSettlement({
 		);
 	}
 	const requestedIds = normalizeOrderIds(orderIds);
-	return runSerializableWithRetry(prisma, async (tx) => {
+	const result = await runSerializableWithRetry(prisma, async (tx) => {
 		const preview = await previewPaymentSettlement({
 			prisma: tx,
 			merchant,
@@ -559,6 +563,9 @@ async function createPaymentSettlement({
 
 		return { payment, transaction, orderIds: requestedIds, amount };
 	});
+	// Orders are now Paid; tell merchants who subscribed to status webhooks.
+	notifyOrdersChanged(result.orderIds);
+	return result;
 }
 
 function assertSettlementCanBeDeleted(kind, linkedOrderCount) {

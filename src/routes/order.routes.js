@@ -26,6 +26,7 @@ import {
 	getOrderHistory,
 	getCustomerByPhone,
 	trackOrder,
+	getOrderByRef,
 	cancelOrder,
 	validateOrderId,
 	undoLastChange,
@@ -70,6 +71,7 @@ router.get(
 	asyncHandler(getOrdersByDriver),
 );
 router.get("/track/:id", asyncHandler(trackOrder));
+router.get("/ref/:ref", authMiddleware, authorize("merchant"), asyncHandler(getOrderByRef));
 router.get(
 	"/customers/phone/:phone",
 	authMiddleware,

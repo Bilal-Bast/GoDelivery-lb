@@ -19,6 +19,8 @@ import {
 } from "./mappers.js";
 import { generateOrderId } from "../../services/order-id.service.js";
 import { orderEvents } from "../../services/notification-events.service.js";
+import { notifyOrdersChanged } from "../../services/merchant-webhook.service.js";
+import { pickDeliveryCharge } from "../../services/store-order.service.js";
 import { notifications } from "../../services/notification.service.js";
 import { withCollectionStatusReopened } from "../../services/settlement.service.js";
 import {
@@ -370,6 +372,18 @@ async function createOrder(req, res, next) {
 		if (req.user.role === "merchant" && !String(orderData.id ?? "").trim()) {
 			orderData = { ...orderData, id: await generateOrderId(req.user.id) };
 		}
+		// API clients may leave the delivery charge out: use the merchant's own
+		// price for the order's district/city, as store imports do.
+		if (req.user.role === "merchant" && orderData.pr && (orderData.pr.d === undefined || orderData.pr.d === null || orderData.pr.d === "")) {
+			const charges = await prisma.deliveryCharge.findMany({
+				where: { userId: req.user.id },
+				select: { region: true, price: true },
+			});
+			orderData = {
+				...orderData,
+				pr: { ...orderData.pr, d: pickDeliveryCharge(charges, orderData.c?.loc?.d, orderData.c?.loc?.cty) },
+			};
+		}
 
 		const createInfo = await buildOrderCreateData(orderData, {
 			...(req.user.role === "merchant" ? { merchantId: req.user.id } : {}),
@@ -380,6 +394,24 @@ async function createOrder(req, res, next) {
 		});
 		if (createInfo.error) {
 			return res.status(400).json({ error: createInfo.error });
+		}
+
+		// The merchant's own order number. Unique per source, so retrying the
+		// same create (e.g. after a timeout) cannot make a second delivery.
+		// externalSource is per merchant because (externalSource, externalId) is
+		// unique across all orders, and two shops may both have an order "1001".
+		const ref = req.user.role === "merchant" && typeof req.body.ref === "string" ? req.body.ref.trim() : "";
+		if (ref) {
+			const externalSource = apiOrderSource(req.user.id);
+			const existing = await prisma.order.findUnique({
+				where: { externalSource_externalId: { externalSource, externalId: ref } },
+				select: { id: true },
+			});
+			if (existing) {
+				return res.status(409).json({ error: "An order with this ref already exists", order_id: existing.id });
+			}
+			createInfo.data.externalSource = externalSource;
+			createInfo.data.externalId = ref;
 		}
 
 		const historyEntry = {
@@ -403,14 +435,39 @@ async function createOrder(req, res, next) {
 
 
 		notifications.afterCommit(orderEvents(null, order, { createdByMerchant: req.user.role === "merchant" }));
+		notifyOrdersChanged(order.id);
 		res.status(201).json({
 			message: "Order created successfully",
 			order: orderFromPrisma(order, [historyEntry]),
 		});
 	} catch (error) {
 		if (error.code === "P2002") {
+			if (typeof req.body?.ref === "string" && req.body.ref.trim()) {
+				return res.status(409).json({ error: "An order with this ID or ref already exists" });
+			}
 			return res.status(400).json({ error: "Order with this ID already exists" });
 		}
+		next(error);
+	}
+}
+
+// Orders a merchant created through the API with their own order number.
+const apiOrderSource = (merchantId) => `api:${merchantId}`;
+
+async function getOrderByRef(req, res, next) {
+	try {
+		const ref = String(req.params.ref || "").trim();
+		if (!ref || ref.length > 100) return res.status(400).json({ error: "Invalid ref" });
+		const order = await prisma.order.findUnique({
+			where: { externalSource_externalId: { externalSource: apiOrderSource(req.user.id), externalId: ref } },
+			include: {
+				merchant: { select: { username: true } },
+				driver: { select: { username: true } },
+			},
+		});
+		if (!order) return res.status(404).json({ error: "Order not found" });
+		res.json(orderFromPrisma(order));
+	} catch (error) {
 		next(error);
 	}
 }
@@ -572,6 +629,7 @@ async function updateOrder(req, res, next) {
 		]);
 
 		notifications.afterCommit(orderEvents(order, updatedOrder));
+		notifyOrdersChanged(updatedOrder.id);
 		const fullHistory = await prisma.orderHistory.findMany({
 			where: { orderId: finalOrderId },
 			orderBy: { createdAt: "asc" },
@@ -717,6 +775,7 @@ async function updateOrderStatus(req, res, next) {
 		]);
 
 		notifications.afterCommit(orderEvents(order, updatedOrder));
+		notifyOrdersChanged(updatedOrder.id);
 		res.json({
 			message: "Order status updated successfully",
 			order: orderFromPrisma(updatedOrder),
@@ -900,6 +959,7 @@ async function cancelOrder(req, res, next) {
 		]);
  
 		notifications.afterCommit(orderEvents(order, updatedOrder));
+		notifyOrdersChanged(updatedOrder.id);
 		return res.json({
 			message: "Order cancelled successfully",
 			order: orderFromPrisma(updatedOrder),
@@ -1099,6 +1159,7 @@ async function undoLastChange(req, res, next) {
 				},
 			}),
 		]);
+		notifyOrdersChanged(updatedOrder.id);
 
 		const previousStatusLabel =
 			statusNames[statusEnumToNumber[updatedOrder.status]] ||
@@ -1138,6 +1199,7 @@ export {
 	getOrderHistory,
 	getCustomerByPhone,
 	trackOrder,
+	getOrderByRef,
 	cancelOrder,
 	undoLastChange,
 };

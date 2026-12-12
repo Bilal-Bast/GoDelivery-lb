@@ -1,6 +1,9 @@
 import jwt from "jsonwebtoken";
 import { renewAuthCookie } from "../utils/auth-token.js";
 import prisma from "../config/prisma.js";
+import { authenticateApiKey, looksLikeApiKey } from "../services/merchant-api-key.service.js";
+
+const API_KEY_PATH = /^\/api\/orders(\/|\?|$)/;
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -20,6 +23,24 @@ async function authMiddleware(req, res, next) {
 
 	if (!token) {
 		return res.status(401).json({ error: "Unauthorized" });
+	}
+
+	// Merchant API keys (sent as "Authorization: Bearer gd_live_..."). They are
+	// meant for a merchant's own server, so they only open the orders API —
+	// never account settings, passwords, or the integration screens themselves.
+	if (!cookieAuthenticated && looksLikeApiKey(token)) {
+		if (!API_KEY_PATH.test(req.originalUrl)) {
+			return res.status(403).json({ error: "API keys can only be used with the orders API" });
+		}
+		try {
+			const { user, blocked } = await authenticateApiKey(token);
+			if (blocked) return res.status(403).json({ error: "Account is blocked" });
+			if (!user) return res.status(401).json({ error: "Invalid API key" });
+			req.user = user;
+			return next();
+		} catch (error) {
+			return next(error);
+		}
 	}
 
 	try {

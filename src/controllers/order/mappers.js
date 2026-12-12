@@ -31,6 +31,7 @@ function orderFromPrisma(order, history) {
 			d: order.deliveryCharge ?? 0,
 		},
 		cb: order.createdBy || "admin",
+		ref: order.externalId ?? null,
 		s: statusEnumToNumber[order.status] ?? 0,
 		cancelledBy: order.cancelledBy || null,
 		cancelledFromStatus: order.cancelledFromStatus || null,

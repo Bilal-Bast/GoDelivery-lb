@@ -497,6 +497,76 @@ block content
 						|  Disconnect
 					div.message#wooMessage
 
+				// Developer API (API keys + order status webhook)
+				div.card-container#devApiCard
+					h3.card-title
+						i.bx.bx-code-alt
+						|  Developer API
+					p.shopify-hint For a website or app you build yourself: create orders from your own system and get each order's status sent back automatically.
+
+					h4(style="margin: 16px 0 8px; font-size: 14px") API keys
+					p.shopify-hint(style="margin-top: 0") Your developer sends the key in the header <code>Authorization: Bearer &lt;key&gt;</code>. Treat it like a password.
+					div.table-wrap
+						table.data-table
+							thead
+								tr
+									th Name
+									th Key
+									th Last used
+									th
+							tbody#devKeysBody
+								tr
+									td.empty-state(colspan="4") Loading...
+					div(style="display: flex; gap: 8px; margin-top: 12px")
+						input#devKeyName.form-input(type="text" maxlength="60" placeholder="Key name, e.g. My website" autocomplete="off")
+						button.submit-btn#devCreateKeyBtn(type="button" style="width: auto; margin: 0; white-space: nowrap")
+							i.bx.bx-key
+							|  Create key
+					div#devNewKeyBox(style="display: none; margin-top: 12px")
+						label.form-label Your new API key. Copy it now: it will not be shown again.
+						div(style="display: flex; gap: 8px")
+							input#devNewKey.form-input(type="text" readonly data-no-translate)
+							button.submit-btn.dev-copy-btn(type="button" data-copy="devNewKey" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+								i.bx.bx-copy
+
+					h4(style="margin: 20px 0 8px; font-size: 14px") Order status webhook
+					p.shopify-hint(style="margin-top: 0") Every time an order's status changes, we send it to this URL.
+					div.form-field
+						label.form-label Webhook URL
+						input#devWebhookUrl.form-input(type="url" placeholder="https://your-website.com/godelivery/webhook" autocomplete="off")
+					div#devWebhookFields(style="display: none")
+						div.form-field(style="margin-top: 12px")
+							label.form-label Signing secret
+							div(style="display: flex; gap: 8px")
+								input#devWebhookSecret.form-input(type="text" readonly data-no-translate)
+								button.submit-btn.dev-copy-btn(type="button" data-copy="devWebhookSecret" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+									i.bx.bx-copy
+					button.submit-btn#devWebhookSaveBtn(type="button" style="margin-top: 16px")
+						i.bx.bx-save
+						|  Save
+					button.submit-btn#devWebhookTestBtn(type="button" style="margin-top: 8px; display: none; background: #0ea5e9")
+						i.bx.bx-send
+						|  Send test
+					button.submit-btn#devWebhookRegenerateBtn(type="button" style="margin-top: 8px; display: none; background: #64748b")
+						i.bx.bx-refresh
+						|  New secret
+					button.submit-btn#devWebhookDeleteBtn(type="button" style="margin-top: 8px; display: none; background: #ef4444")
+						i.bx.bx-trash
+						|  Remove webhook
+					div.message#devApiMessage
+
+					div#devDeliveriesBox(style="display: none; margin-top: 16px")
+						h4(style="margin: 0 0 8px; font-size: 14px") Recent deliveries
+						div.table-wrap
+							table.data-table
+								thead
+									tr
+										th Time
+										th Order
+										th Status sent
+										th Result
+								tbody#devDeliveriesBody
+
 				// Change Password
 				div.card-container
 					h3.card-title

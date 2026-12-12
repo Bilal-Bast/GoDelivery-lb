@@ -73,6 +73,10 @@ The `Order` table in `prisma/schema.prisma` uses full field names (`customerFirs
 
 Admins can pick a UI theme in Settings (`User.theme`, `PATCH /api/auth/theme`, admin-only). `pageAuth` sets `res.locals.theme` for admins only; `layout.pug` then sets `data-theme` on `<html>` and loads `/css/themes.css`. Add a theme: name in `src/utils/themes.js`, a `html[data-theme="..."]` block in `themes.css`, and an `<option>` in `admin/settings.pug`. Assets live in `src/public/assets/themes/<name>/`.
 
+### Merchant API keys & status webhooks
+
+Merchants create API keys (`gd_live_…`, stored as SHA-256 hashes in `MerchantApiKey`) in Settings → Developer API. `authMiddleware` accepts them as `Bearer` tokens **only under `/api/orders`**, setting `req.user` to the merchant. Order status changes are POSTed to the merchant's `MerchantWebhook` URL through the `WebhookDelivery` outbox (`src/services/merchant-webhook.service.js`: HMAC-signed, retried with backoff, worker started in `start()`). **Any code that changes an order's status must call `notifyOrdersChanged(orderIds)` after its transaction commits**, or merchants silently miss that update. Developer-facing docs: `docs/merchant-api.md`.
+
 ### Key services
 
 - `src/services/page-data.service.js` — all DB queries for SSR page hydration; one export per page (`getAdminPageData`, `getOrdersPageData`, etc.)

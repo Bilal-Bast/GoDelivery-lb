@@ -1681,6 +1681,205 @@ function setupSettings() {
 		});
 	})();
 
+	// Developer API: API keys + order status webhook
+	(() => {
+		const card = document.getElementById("devApiCard");
+		if (!card) return;
+		const keysBody = document.getElementById("devKeysBody");
+		const keyName = document.getElementById("devKeyName");
+		const newKeyBox = document.getElementById("devNewKeyBox");
+		const newKeyInput = document.getElementById("devNewKey");
+		const urlInput = document.getElementById("devWebhookUrl");
+		const webhookFields = document.getElementById("devWebhookFields");
+		const secretInput = document.getElementById("devWebhookSecret");
+		const saveBtn = document.getElementById("devWebhookSaveBtn");
+		const testBtn = document.getElementById("devWebhookTestBtn");
+		const regenerateBtn = document.getElementById("devWebhookRegenerateBtn");
+		const deleteBtn = document.getElementById("devWebhookDeleteBtn");
+		const deliveriesBox = document.getElementById("devDeliveriesBox");
+		const deliveriesBody = document.getElementById("devDeliveriesBody");
+		const msg = document.getElementById("devApiMessage");
+
+		const formatTime = (value) => (value ? new Date(value).toLocaleString() : "Never");
+
+		function show(text, ok) {
+			msg.className = ok ? "message success" : "message error";
+			msg.textContent = text;
+		}
+
+		async function call(method, path = "", body) {
+			const res = await fetch(`${API}/integrations/developer${path}`, {
+				method,
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+				body: body ? JSON.stringify(body) : undefined,
+			});
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) throw new Error(data.error || "Request failed");
+			return data;
+		}
+
+		function renderKeys(keys) {
+			keysBody.innerHTML = keys.length
+				? keys
+						.map(
+							(key) => `<tr>
+								<td>${escapeHtml(key.name)}</td>
+								<td><code>${escapeHtml(key.prefix)}…</code></td>
+								<td>${escapeHtml(formatTime(key.lastUsedAt))}</td>
+								<td><button type="button" class="action-btn2" data-revoke-key="${escapeHtml(key.id)}">Revoke</button></td>
+							</tr>`,
+						)
+						.join("")
+				: `<tr><td class="empty-state" colspan="4">No API keys yet</td></tr>`;
+		}
+
+		function renderWebhook(webhook) {
+			const configured = !!webhook?.configured;
+			if (configured) urlInput.value = webhook.url;
+			webhookFields.style.display = configured ? "" : "none";
+			secretInput.value = configured ? webhook.secret : "";
+			for (const btn of [testBtn, regenerateBtn, deleteBtn]) btn.style.display = configured ? "" : "none";
+			deliveriesBox.style.display = configured ? "" : "none";
+			if (configured) loadDeliveries();
+		}
+
+		const RESULT_LABELS = {
+			SUCCEEDED: "Delivered",
+			PENDING: "Retrying",
+			SENDING: "Sending",
+			FAILED: "Failed",
+			SUPERSEDED: "Skipped (newer status sent)",
+		};
+
+		async function loadDeliveries() {
+			try {
+				const { deliveries } = await call("GET", "/webhook/deliveries");
+				deliveriesBody.innerHTML = deliveries.length
+					? deliveries
+							.map((d) => {
+								let result = RESULT_LABELS[d.status] || d.status;
+								if (d.status === "PENDING" && d.attempts > 0) result += ` (attempt ${d.attempts + 1} at ${new Date(d.nextAttemptAt).toLocaleTimeString()})`;
+								if (d.lastError && d.status !== "SUCCEEDED") result += ` — ${d.lastError}`;
+								const retry = d.status === "FAILED" ? ` <button type="button" class="action-btn2" data-retry-delivery="${escapeHtml(d.id)}">Retry</button>` : "";
+								return `<tr>
+									<td>${escapeHtml(formatTime(d.createdAt))}</td>
+									<td>${escapeHtml(d.orderId || "-")}</td>
+									<td>${escapeHtml(d.orderStatus || d.event)}</td>
+									<td>${escapeHtml(result)}${retry}</td>
+								</tr>`;
+							})
+							.join("")
+					: `<tr><td class="empty-state" colspan="4">Nothing sent yet. Deliveries appear here when an order's status changes.</td></tr>`;
+			} catch {
+				deliveriesBody.innerHTML = `<tr><td class="empty-state" colspan="4">Could not load deliveries</td></tr>`;
+			}
+		}
+
+		call("GET")
+			.then(({ keys, webhook }) => {
+				renderKeys(keys);
+				renderWebhook(webhook);
+			})
+			.catch(() => {
+				keysBody.innerHTML = `<tr><td class="empty-state" colspan="4">Could not load API settings</td></tr>`;
+			});
+
+		document.getElementById("devCreateKeyBtn").addEventListener("click", async () => {
+			msg.className = "message";
+			try {
+				const { apiKey } = await call("POST", "/keys", { name: keyName.value });
+				newKeyInput.value = apiKey;
+				newKeyBox.style.display = "";
+				keyName.value = "";
+				renderKeys((await call("GET")).keys);
+				show("API key created. Copy it now: it will not be shown again.", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		keysBody.addEventListener("click", async (event) => {
+			const id = event.target.closest("[data-revoke-key]")?.dataset.revokeKey;
+			if (!id) return;
+			if (!confirm("Revoke this key? Any system using it will stop working immediately.")) return;
+			try {
+				await call("DELETE", `/keys/${encodeURIComponent(id)}`);
+				renderKeys((await call("GET")).keys);
+				show("API key revoked", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		saveBtn.addEventListener("click", async () => {
+			msg.className = "message";
+			try {
+				renderWebhook(await call("PUT", "/webhook", { url: urlInput.value }));
+				show("Webhook saved. Use \"Send test\" to check that your website receives it.", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		testBtn.addEventListener("click", async () => {
+			show("Sending test…", true);
+			try {
+				const result = await call("POST", "/webhook/test");
+				if (result.ok) show(`Test delivered (HTTP ${result.statusCode})`, true);
+				else show(`Test failed: ${result.error || "no response"}`, false);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		regenerateBtn.addEventListener("click", async () => {
+			if (!confirm("Create a new signing secret? Your website must use the new secret, or it will reject our updates.")) return;
+			try {
+				renderWebhook(await call("POST", "/webhook/regenerate-secret"));
+				show("New secret created. Give it to your developer.", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		deleteBtn.addEventListener("click", async () => {
+			if (!confirm("Remove the webhook? Order status updates will no longer be sent.")) return;
+			try {
+				renderWebhook(await call("DELETE", "/webhook"));
+				urlInput.value = "";
+				show("Webhook removed", true);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		deliveriesBody.addEventListener("click", async (event) => {
+			const id = event.target.closest("[data-retry-delivery]")?.dataset.retryDelivery;
+			if (!id) return;
+			try {
+				await call("POST", `/webhook/deliveries/${encodeURIComponent(id)}/retry`);
+				show("Delivery queued again", true);
+				setTimeout(loadDeliveries, 1500);
+			} catch (err) {
+				show(err.message, false);
+			}
+		});
+
+		card.querySelectorAll(".dev-copy-btn").forEach((btn) => {
+			btn.addEventListener("click", async () => {
+				const input = document.getElementById(btn.dataset.copy);
+				try {
+					await navigator.clipboard.writeText(input.value);
+				} catch {
+					input.select();
+					document.execCommand("copy");
+				}
+				show("Copied", true);
+			});
+		});
+	})();
+
 	// Password change
 	document
 		.getElementById("changePasswordBtn")

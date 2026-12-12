@@ -1,5 +1,6 @@
 import prisma from "../../config/prisma.js";
 import { orderEvents } from "../../services/notification-events.service.js";
+import { notifyOrdersChanged } from "../../services/merchant-webhook.service.js";
 import { notifications } from "../../services/notification.service.js";
 import { buildOrderCreateData } from "./mappers.js";
 
@@ -60,6 +61,7 @@ async function createOrderSSR(req, res, next) {
 			prisma.orderHistory.create({ data: historyEntry }),
 		]);
 		notifications.afterCommit(orderEvents(null, order));
+		notifyOrdersChanged(order.id);
 
 		return res.redirect("/orders?success=1");
 	} catch (error) {

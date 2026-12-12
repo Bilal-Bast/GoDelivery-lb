@@ -45,6 +45,16 @@ export const createOrderValidators = [
 	body("driver").optional({ nullable: true }).isString(),
 	body("e").optional().isBoolean(),
 	body("eN").optional().isString(),
+	// The merchant's own order number, echoed back in status webhooks.
+	body("ref")
+		.optional({ values: "null" })
+		.custom((value, { req }) => req.user?.role === "merchant")
+		.withMessage("ref can only be set by the merchant")
+		.bail()
+		.isString()
+		.trim()
+		.isLength({ min: 1, max: 100 })
+		.withMessage("ref must be 1-100 characters"),
 ];
 
 export const updateOrderValidators = [

@@ -15,6 +15,7 @@ export {
 	getOrderHistory,
 	getCustomerByPhone,
 	trackOrder,
+	getOrderByRef,
 	cancelOrder,
 	validateOrderId,
 	undoLastChange,

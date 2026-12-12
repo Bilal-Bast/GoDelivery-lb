@@ -12,6 +12,7 @@ Optional development variables:
 
 - `PORT` - server port (default 3000)
 - `SUPER_ADMIN_*` - seeding super admin user credentials
+- `APP_URL` - public site URL, e.g. `https://godelivery-lb.com`. Used for tracking links, including `tracking_url` in merchant status webhooks (sent as `null` when unset).
 
 Security: never commit `.env` or production secrets to source control.
 

@@ -3,6 +3,7 @@ import prisma from "../config/prisma.js";
 import { buildOrderCreateData } from "../controllers/order/mappers.js";
 import { generateOrderId } from "./order-id.service.js";
 import { orderEvents } from "./notification-events.service.js";
+import { notifyOrdersChanged } from "./merchant-webhook.service.js";
 import { notifications } from "./notification.service.js";
 
 // Shared pieces of the online-store integrations (Shopify, WooCommerce).
@@ -97,6 +98,7 @@ export async function importStoreOrder({ source, label, merchantId, externalId, 
 			prisma.orderHistory.create({ data: historyEntry }),
 		]);
 		notifications.afterCommit(orderEvents(null, order, { createdByMerchant: true }));
+		notifyOrdersChanged(order.id);
 		return { created: true, orderId: order.id };
 	} catch (error) {
 		// A concurrent retry of the same webhook won the race.

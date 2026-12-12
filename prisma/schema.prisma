@@ -13,7 +13,7 @@ model User {
   email    String?
   password String
 
-  role Role
+  role    Role
   blocked Boolean @default(false)
 
   language String @default("en")
@@ -51,9 +51,11 @@ model User {
   updatedAt DateTime @updatedAt
 
   // Relations
-  deliveryCharges DeliveryCharge[]
-  shopifyConnection ShopifyConnection?
+  deliveryCharges       DeliveryCharge[]
+  shopifyConnection     ShopifyConnection?
   wooCommerceConnection WooCommerceConnection?
+  apiKeys               MerchantApiKey[]
+  merchantWebhook       MerchantWebhook?
 
   merchantOrders Order[] @relation("MerchantOrders")
 
@@ -603,4 +605,81 @@ model WooCommerceConnection {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// API keys a merchant's own server uses to call /api/orders. Only a SHA-256
+// hash is stored; the full key is shown once, when it is created.
+model MerchantApiKey {
+  id String @id @default(cuid())
+
+  merchantId String
+  merchant   User   @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  name String
+
+  // First characters of the key, shown in the UI so keys can be told apart.
+  prefix String
+
+  keyHash String @unique
+
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([merchantId])
+}
+
+// Where order status changes are POSTed for a merchant's own system.
+model MerchantWebhook {
+  id String @id @default(cuid())
+
+  merchantId String @unique
+  merchant   User   @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  url String
+
+  // Signs each delivery (X-GoDelivery-Signature). Shown to the merchant.
+  secret String
+
+  enabled Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum WebhookDeliveryStatus {
+  PENDING
+  SENDING
+  SUCCEEDED
+  FAILED
+  SUPERSEDED
+}
+
+// Outbox of webhook deliveries, retried with backoff until they succeed.
+// orderId is not a foreign key: the delivery log outlives a deleted order.
+model WebhookDelivery {
+  id String @id @default(cuid())
+
+  merchantId String
+  orderId    String?
+
+  event   String
+  payload Json
+
+  // Internal order status this delivery reports, used to skip repeats.
+  orderStatus String?
+
+  status         WebhookDeliveryStatus @default(PENDING)
+  attempts       Int                   @default(0)
+  nextAttemptAt  DateTime              @default(now())
+  lastStatusCode Int?
+  lastError      String?
+  deliveredAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([merchantId, createdAt])
+  @@index([orderId, createdAt])
 }

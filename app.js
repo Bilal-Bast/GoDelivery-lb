@@ -34,6 +34,8 @@ import communicationRoutes from "./src/routes/communication.routes.js";
 import trackingRoutes from "./src/routes/tracking.routes.js";
 import { shopifyWebhookRouter, shopifyConnectionRouter } from "./src/routes/shopify.routes.js";
 import { wooWebhookRouter, wooConnectionRouter } from "./src/routes/woocommerce.routes.js";
+import merchantApiRoutes from "./src/routes/merchant-api.routes.js";
+import { startWebhookWorker } from "./src/services/merchant-webhook.service.js";
 import dispatchRoutes from "./src/routes/dispatch.routes.js";
 import manifestRoutes from "./src/routes/manifest.routes.js";
 import cashEntriesRoutes from "./src/routes/cash-entries.routes.js";
@@ -678,6 +680,7 @@ function createApp() {
 	app.use('/api/dispatch', csrfCookieMutations, dispatchRoutes);
 	app.use('/api/integrations/shopify', shopifyConnectionRouter);
 	app.use('/api/integrations/woocommerce', wooConnectionRouter);
+	app.use('/api/integrations/developer', merchantApiRoutes);
 	app.use("/api/manifest", manifestRoutes);
 	app.use("/api/cash-entries", cashEntriesRoutes);
 
@@ -754,6 +757,7 @@ async function start() {
 		console.log("✅ PostgreSQL connected");
 		await seedLocations();
 		await seedSuperAdmin();
+		startWebhookWorker();
 	} catch (error) {
 		console.warn(
 			"PostgreSQL connection failed — continuing without database-backed features:",
