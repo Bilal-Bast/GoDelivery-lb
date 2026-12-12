@@ -19,7 +19,7 @@ All requests and responses are JSON (`Content-Type: application/json`).
 
 ## 1. Authentication
 
-The merchant creates an API key in their GoDelivery dashboard: **Settings → Developer API → Create key**. The key looks like `gd_live_…` and is shown **only once**.
+The merchant creates an API key in their GoDelivery dashboard: **Settings → Integrations → WordPress + API → Create key**. The key looks like `gd_live_…` and is shown **only once**.
 
 Send it in every request:
 
@@ -145,7 +145,7 @@ This works only while the order is still `new` (not picked up yet). After that, 
 
 ## 6. Status webhook
 
-The merchant enters your URL in **Settings → Developer API → Order status webhook**. Every time an order's status changes (including when it is created), GoDelivery sends a `POST` to that URL.
+The merchant enters your URL in **Settings → Integrations → WordPress + API → Order status webhook**. Every time an order's status changes (including when it is created), GoDelivery sends a `POST` to that URL.
 
 - The URL must be public and use `https://`.
 - Reply with any **2xx** status within **10 seconds**. Do the slow work after replying.

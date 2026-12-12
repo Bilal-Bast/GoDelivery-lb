@@ -927,6 +927,116 @@ textarea.form-input {
 	}
 }
 
+.settings-wide {
+	grid-column: 1 / -1;
+}
+.password-card .form-field,
+.password-card .submit-btn,
+.password-card .message {
+	max-width: 420px;
+}
+
+/* Integrations: pick one option, show its panel */
+.integration-picker {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	margin: 16px 0 20px;
+}
+@media (max-width: 760px) {
+	.integration-picker {
+		grid-template-columns: 1fr;
+	}
+}
+.integration-option {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	min-height: 44px;
+	padding: 14px 16px;
+	text-align: left;
+	font: inherit;
+	color: var(--text-dark);
+	background: var(--surface-color);
+	border: 2px solid #e2e8f0;
+	border-radius: var(--radius);
+	cursor: pointer;
+	transition: border-color 0.15s, background-color 0.15s;
+}
+.integration-option:hover {
+	border-color: #bfdbfe;
+}
+.integration-option:focus-visible {
+	outline: 3px solid #bfdbfe;
+	outline-offset: 2px;
+}
+.integration-option[aria-selected="true"] {
+	border-color: var(--accent-color);
+	background: #eff6ff;
+}
+.integration-option > i {
+	font-size: 28px;
+	line-height: 1;
+	color: var(--accent-color);
+	flex: none;
+}
+.integration-option-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.integration-option-name {
+	font-weight: 600;
+	font-size: 15px;
+}
+.integration-option-desc {
+	font-size: 13px;
+	color: var(--text-muted);
+	line-height: 1.4;
+}
+.integration-badge {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	color: #15803d;
+	background: #dcfce7;
+	border-radius: 999px;
+	padding: 2px 8px;
+}
+.integration-badge[hidden] {
+	display: none;
+}
+.integration-option:has(.integration-badge:not([hidden])) .integration-option-text {
+	padding-right: 72px;
+}
+.integration-panel[hidden] {
+	display: none;
+}
+.integration-panel .shopify-hint {
+	margin: 0 0 14px;
+}
+.integration-panel-title {
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0 0 6px;
+	color: var(--text-dark);
+}
+.integration-warning {
+	margin: 10px 0;
+	padding: 10px 14px;
+	font-size: 13px;
+	color: #92400e;
+	background: #fef3c7;
+	border-radius: 8px;
+}
+.integration-warning[hidden] {
+	display: none;
+}
+
 .profile-info {
 	display: flex;
 	gap: 24px;

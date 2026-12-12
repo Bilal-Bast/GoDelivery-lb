@@ -146,6 +146,38 @@ async function loadOrders() {
 }
 
 // Payments & Balance
+// Integrations card: one picker (Shopify / WordPress / WordPress + API) and
+// one panel per option. Each integration's script reports whether it is set
+// up; that drives the "Connected" badges, the panel opened first, and the
+// warnings against creating the same orders twice.
+const integrationState = { shopify: false, wordpress: false, api: false, apiKeys: false };
+let integrationChosenByUser = false;
+
+function selectIntegration(name) {
+	document.querySelectorAll(".integration-option").forEach((btn) => {
+		btn.setAttribute("aria-selected", String(btn.dataset.integration === name));
+		btn.tabIndex = btn.dataset.integration === name ? 0 : -1;
+	});
+	document.querySelectorAll(".integration-panel").forEach((panel) => {
+		panel.hidden = panel.dataset.panel !== name;
+	});
+}
+
+function markIntegration(name, connected, extra = {}) {
+	integrationState[name] = connected;
+	Object.assign(integrationState, extra);
+	const badge = document.querySelector(`[data-badge="${name}"]`);
+	if (badge) badge.hidden = !connected;
+	const wooWarning = document.getElementById("wooDuplicateWarning");
+	if (wooWarning) wooWarning.hidden = !(integrationState.wordpress && integrationState.apiKeys);
+	const apiWarning = document.getElementById("apiDuplicateWarning");
+	if (apiWarning) apiWarning.hidden = !integrationState.wordpress;
+	if (!integrationChosenByUser) {
+		const first = ["api", "wordpress", "shopify"].find((key) => integrationState[key]);
+		if (first) selectIntegration(first);
+	}
+}
+
 function escapeHtml(value) {
 	const div = document.createElement("div");
 	div.textContent = value == null ? "" : String(value);
@@ -1525,6 +1557,28 @@ function setupSettings() {
 		}
 	}
 
+	// Integrations picker
+	(() => {
+		const options = [...document.querySelectorAll(".integration-option")];
+		if (!options.length) return;
+		selectIntegration("shopify");
+		options.forEach((btn, index) => {
+			btn.addEventListener("click", () => {
+				integrationChosenByUser = true;
+				selectIntegration(btn.dataset.integration);
+			});
+			btn.addEventListener("keydown", (event) => {
+				const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+				if (!step) return;
+				event.preventDefault();
+				const next = options[(index + step + options.length) % options.length];
+				integrationChosenByUser = true;
+				selectIntegration(next.dataset.integration);
+				next.focus();
+			});
+		});
+	})();
+
 	// Shopify connection
 	(() => {
 		const status = document.getElementById("shopifyStatus");
@@ -1548,6 +1602,7 @@ function setupSettings() {
 			urlField.style.display = connected ? "" : "none";
 			urlInput.value = connected ? info.webhookUrl : "";
 			disconnectBtn.style.display = connected ? "" : "none";
+			markIntegration("shopify", connected);
 		}
 
 		function show(text, ok) {
@@ -1615,6 +1670,7 @@ function setupSettings() {
 			secretInput.value = connected ? info.webhookSecret : "";
 			regenerateBtn.style.display = connected ? "" : "none";
 			disconnectBtn.style.display = connected ? "" : "none";
+			markIntegration("wordpress", connected);
 		}
 
 		function show(text, ok) {
@@ -1681,9 +1737,9 @@ function setupSettings() {
 		});
 	})();
 
-	// Developer API: API keys + order status webhook
+	// WordPress + API: API keys + order status webhook
 	(() => {
-		const card = document.getElementById("devApiCard");
+		const card = document.getElementById("intPanel-api");
 		if (!card) return;
 		const keysBody = document.getElementById("devKeysBody");
 		const keyName = document.getElementById("devKeyName");
@@ -1719,7 +1775,13 @@ function setupSettings() {
 			return data;
 		}
 
+		let hasWebhook = false;
+		let keyCount = 0;
+		const report = () => markIntegration("api", hasWebhook || keyCount > 0, { apiKeys: keyCount > 0 });
+
 		function renderKeys(keys) {
+			keyCount = keys.length;
+			report();
 			keysBody.innerHTML = keys.length
 				? keys
 						.map(
@@ -1736,6 +1798,8 @@ function setupSettings() {
 
 		function renderWebhook(webhook) {
 			const configured = !!webhook?.configured;
+			hasWebhook = configured;
+			report();
 			if (configured) urlInput.value = webhook.url;
 			webhookFields.style.display = configured ? "" : "none";
 			secretInput.value = configured ? webhook.secret : "";

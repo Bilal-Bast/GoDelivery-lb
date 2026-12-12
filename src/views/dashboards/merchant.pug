@@ -7,7 +7,7 @@ block head
 	link(href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet")
 	script(src="https://cdn.jsdelivr.net/npm/chart.js")
 	link(rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css")
-	link(rel="stylesheet" href="/css/merchant.css")
+	link(rel="stylesheet" href="/css/merchant.css?v=2")
 	link(rel="stylesheet" href="/css/status-multiselect.css")
 	link(rel="stylesheet" href="/css/live-tracking.css")
 	link(rel="shortcut icon" href="/assets/logogo-removebg-preview.png?v=2" type="image/x-icon")
@@ -437,138 +437,156 @@ block content
 								tr
 									td.empty-state(colspan="2") Loading...
 
-				// Shopify
-				div.card-container
+				// Integrations: pick one, see its settings
+				div.card-container.settings-wide#integrationsCard
 					h3.card-title
-						i.bx.bx-store
-						|  Shopify
-					p#shopifyStatus.shopify-hint Loading...
-					div.form-field
-						label.form-label Shop domain
-						input#shopifyDomain.form-input(type="text" placeholder="your-store.myshopify.com" autocomplete="off")
-					div.form-field(style="margin-top: 12px")
-						label.form-label Webhook signing secret
-						input#shopifySecret.form-input(type="password" placeholder="Paste the secret from Shopify" autocomplete="off")
-					div.form-field#shopifyUrlField(style="margin-top: 12px; display: none")
-						label.form-label Webhook URL (paste into Shopify, event: Order creation)
-						input#shopifyWebhookUrl.form-input(type="text" readonly)
-					button.submit-btn#shopifySaveBtn(style="margin-top: 16px")
-						i.bx.bx-save
-						|  Save
-					button.submit-btn#shopifyDisconnectBtn(style="margin-top: 8px; display: none; background: #ef4444")
-						i.bx.bx-unlink
-						|  Disconnect
-					div.message#shopifyMessage
+						i.bx.bx-plug
+						|  Integrations
+					p.shopify-hint(style="margin-top: 0") Choose how orders from your online store reach GoDelivery. Use one way per store, or orders will be created twice.
+					div.integration-picker(role="tablist" aria-label="Integration")
+						button.integration-option(type="button" role="tab" id="intTab-shopify" data-integration="shopify" aria-controls="intPanel-shopify" aria-selected="true")
+							i.bx.bxl-shopify
+							span.integration-option-text
+								span.integration-option-name Shopify
+								span.integration-option-desc Orders from your Shopify store arrive automatically
+							span.integration-badge(data-badge="shopify" hidden) Connected
+						button.integration-option(type="button" role="tab" id="intTab-wordpress" data-integration="wordpress" aria-controls="intPanel-wordpress" aria-selected="false")
+							i.bx.bxl-wordpress
+							span.integration-option-text
+								span.integration-option-name WordPress
+								span.integration-option-desc WooCommerce orders arrive automatically, no coding
+							span.integration-badge(data-badge="wordpress" hidden) Connected
+						button.integration-option(type="button" role="tab" id="intTab-api" data-integration="api" aria-controls="intPanel-api" aria-selected="false")
+							i.bx.bx-code-alt
+							span.integration-option-text
+								span.integration-option-name WordPress + API
+								span.integration-option-desc You sends orders and gets each status back
+							span.integration-badge(data-badge="api" hidden) Connected
+					div.integration-panels
+						// Shopify
+						div.integration-panel#intPanel-shopify(data-panel="shopify" role="tabpanel" aria-labelledby="intTab-shopify" hidden)
+							h4.integration-panel-title Connect your Shopify store
+							p#shopifyStatus.shopify-hint Loading...
+							div.form-field
+								label.form-label Shop domain
+								input#shopifyDomain.form-input(type="text" placeholder="your-store.myshopify.com" autocomplete="off")
+							div.form-field(style="margin-top: 12px")
+								label.form-label Webhook signing secret
+								input#shopifySecret.form-input(type="password" placeholder="Paste the secret from Shopify" autocomplete="off")
+							div.form-field#shopifyUrlField(style="margin-top: 12px; display: none")
+								label.form-label Webhook URL (paste into Shopify, event: Order creation)
+								input#shopifyWebhookUrl.form-input(type="text" readonly)
+							button.submit-btn#shopifySaveBtn(style="margin-top: 16px")
+								i.bx.bx-save
+								|  Save
+							button.submit-btn#shopifyDisconnectBtn(style="margin-top: 8px; display: none; background: #ef4444")
+								i.bx.bx-unlink
+								|  Disconnect
+							div.message#shopifyMessage
+						// WordPress / WooCommerce
+						div.integration-panel#intPanel-wordpress(data-panel="wordpress" role="tabpanel" aria-labelledby="intTab-wordpress" hidden)
+							h4.integration-panel-title Connect your WordPress (WooCommerce) website
+							p#wooStatus.shopify-hint Loading...
+							p.integration-warning#wooDuplicateWarning(hidden) You also have an API key for WordPress + API. If your developer sends orders with it too, each order will be created twice. Use only one.
+							div.form-field
+								label.form-label Website address
+								input#wooSiteUrl.form-input(type="url" placeholder="https://your-store.com" autocomplete="off")
+							div#wooConnectedFields(style="display: none")
+								div.form-field(style="margin-top: 12px")
+									label.form-label Delivery URL
+									div(style="display: flex; gap: 8px")
+										input#wooWebhookUrl.form-input(type="text" readonly data-no-translate)
+										button.submit-btn.woo-copy-btn(type="button" data-copy="wooWebhookUrl" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+											i.bx.bx-copy
+								div.form-field(style="margin-top: 12px")
+									label.form-label Secret
+									div(style="display: flex; gap: 8px")
+										input#wooSecret.form-input(type="text" readonly data-no-translate)
+										button.submit-btn.woo-copy-btn(type="button" data-copy="wooSecret" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+											i.bx.bx-copy
+								ol.woo-steps(style="margin: 14px 0 0 18px; font-size: 13px; line-height: 1.7; color: var(--text-muted, #64748b)")
+									li In WordPress, open WooCommerce → Settings → Advanced → Webhooks → Add webhook.
+									li Status: Active. Topic: Order created. Paste the Delivery URL and the Secret, then Save webhook.
+									li Add a second webhook the same way with Topic: Order updated.
+							button.submit-btn#wooSaveBtn(style="margin-top: 16px")
+								i.bx.bx-save
+								|  Save
+							button.submit-btn#wooRegenerateBtn(style="margin-top: 8px; display: none; background: #64748b")
+								i.bx.bx-refresh
+								|  New secret
+							button.submit-btn#wooDisconnectBtn(style="margin-top: 8px; display: none; background: #ef4444")
+								i.bx.bx-unlink
+								|  Disconnect
+							div.message#wooMessage
+						// WordPress + API (API keys + order status webhook)
+						div.integration-panel#intPanel-api(data-panel="api" role="tabpanel" aria-labelledby="intTab-api" hidden)
+							h4.integration-panel-title WordPress + API
+							p.integration-warning#apiDuplicateWarning(hidden) Your WordPress website is also connected. If you sends orders with an API key, each order will be created twice. Use only one.
 
-				// WordPress / WooCommerce
-				div.card-container
-					h3.card-title
-						i.bx.bxl-wordpress
-						|  WordPress (WooCommerce)
-					p#wooStatus.shopify-hint Loading...
-					div.form-field
-						label.form-label Website address
-						input#wooSiteUrl.form-input(type="url" placeholder="https://your-store.com" autocomplete="off")
-					div#wooConnectedFields(style="display: none")
-						div.form-field(style="margin-top: 12px")
-							label.form-label Delivery URL
-							div(style="display: flex; gap: 8px")
-								input#wooWebhookUrl.form-input(type="text" readonly data-no-translate)
-								button.submit-btn.woo-copy-btn(type="button" data-copy="wooWebhookUrl" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
-									i.bx.bx-copy
-						div.form-field(style="margin-top: 12px")
-							label.form-label Secret
-							div(style="display: flex; gap: 8px")
-								input#wooSecret.form-input(type="text" readonly data-no-translate)
-								button.submit-btn.woo-copy-btn(type="button" data-copy="wooSecret" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
-									i.bx.bx-copy
-						ol.woo-steps(style="margin: 14px 0 0 18px; font-size: 13px; line-height: 1.7; color: var(--text-muted, #64748b)")
-							li In WordPress, open WooCommerce → Settings → Advanced → Webhooks → Add webhook.
-							li Status: Active. Topic: Order created. Paste the Delivery URL and the Secret, then Save webhook.
-							li Add a second webhook the same way with Topic: Order updated.
-					button.submit-btn#wooSaveBtn(style="margin-top: 16px")
-						i.bx.bx-save
-						|  Save
-					button.submit-btn#wooRegenerateBtn(style="margin-top: 8px; display: none; background: #64748b")
-						i.bx.bx-refresh
-						|  New secret
-					button.submit-btn#wooDisconnectBtn(style="margin-top: 8px; display: none; background: #ef4444")
-						i.bx.bx-unlink
-						|  Disconnect
-					div.message#wooMessage
+							h4(style="margin: 16px 0 8px; font-size: 14px") API keys
+							div.table-wrap
+								table.data-table
+									thead
+										tr
+											th Name
+											th Key
+											th Last used
+											th
+									tbody#devKeysBody
+										tr
+											td.empty-state(colspan="4") Loading...
+							div(style="display: flex; gap: 8px; margin-top: 12px")
+								input#devKeyName.form-input(type="text" maxlength="60" placeholder="Key name, e.g. My website" autocomplete="off")
+								button.submit-btn#devCreateKeyBtn(type="button" style="width: auto; margin: 0; white-space: nowrap")
+									i.bx.bx-key
+									|  Create key
+							div#devNewKeyBox(style="display: none; margin-top: 12px")
+								label.form-label Your new API key. Copy it now: it will not be shown again.
+								div(style="display: flex; gap: 8px")
+									input#devNewKey.form-input(type="text" readonly data-no-translate)
+									button.submit-btn.dev-copy-btn(type="button" data-copy="devNewKey" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+										i.bx.bx-copy
 
-				// Developer API (API keys + order status webhook)
-				div.card-container#devApiCard
-					h3.card-title
-						i.bx.bx-code-alt
-						|  Developer API
-					p.shopify-hint For a website or app you build yourself: create orders from your own system and get each order's status sent back automatically.
+							h4(style="margin: 20px 0 8px; font-size: 14px") Order status webhook
+							p.shopify-hint(style="margin-top: 0") Every time an order's status changes, we send it to this URL.
+							div.form-field
+								label.form-label Webhook URL
+								input#devWebhookUrl.form-input(type="url" placeholder="https://your-website.com/godelivery/webhook" autocomplete="off")
+							div#devWebhookFields(style="display: none")
+								div.form-field(style="margin-top: 12px")
+									label.form-label Signing secret
+									div(style="display: flex; gap: 8px")
+										input#devWebhookSecret.form-input(type="text" readonly data-no-translate)
+										button.submit-btn.dev-copy-btn(type="button" data-copy="devWebhookSecret" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
+											i.bx.bx-copy
+							button.submit-btn#devWebhookSaveBtn(type="button" style="margin-top: 16px")
+								i.bx.bx-save
+								|  Save
+							button.submit-btn#devWebhookTestBtn(type="button" style="margin-top: 8px; display: none; background: #0ea5e9")
+								i.bx.bx-send
+								|  Send test
+							button.submit-btn#devWebhookRegenerateBtn(type="button" style="margin-top: 8px; display: none; background: #64748b")
+								i.bx.bx-refresh
+								|  New secret
+							button.submit-btn#devWebhookDeleteBtn(type="button" style="margin-top: 8px; display: none; background: #ef4444")
+								i.bx.bx-trash
+								|  Remove webhook
+							div.message#devApiMessage
 
-					h4(style="margin: 16px 0 8px; font-size: 14px") API keys
-					p.shopify-hint(style="margin-top: 0") Your developer sends the key in the header <code>Authorization: Bearer &lt;key&gt;</code>. Treat it like a password.
-					div.table-wrap
-						table.data-table
-							thead
-								tr
-									th Name
-									th Key
-									th Last used
-									th
-							tbody#devKeysBody
-								tr
-									td.empty-state(colspan="4") Loading...
-					div(style="display: flex; gap: 8px; margin-top: 12px")
-						input#devKeyName.form-input(type="text" maxlength="60" placeholder="Key name, e.g. My website" autocomplete="off")
-						button.submit-btn#devCreateKeyBtn(type="button" style="width: auto; margin: 0; white-space: nowrap")
-							i.bx.bx-key
-							|  Create key
-					div#devNewKeyBox(style="display: none; margin-top: 12px")
-						label.form-label Your new API key. Copy it now: it will not be shown again.
-						div(style="display: flex; gap: 8px")
-							input#devNewKey.form-input(type="text" readonly data-no-translate)
-							button.submit-btn.dev-copy-btn(type="button" data-copy="devNewKey" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
-								i.bx.bx-copy
-
-					h4(style="margin: 20px 0 8px; font-size: 14px") Order status webhook
-					p.shopify-hint(style="margin-top: 0") Every time an order's status changes, we send it to this URL.
-					div.form-field
-						label.form-label Webhook URL
-						input#devWebhookUrl.form-input(type="url" placeholder="https://your-website.com/godelivery/webhook" autocomplete="off")
-					div#devWebhookFields(style="display: none")
-						div.form-field(style="margin-top: 12px")
-							label.form-label Signing secret
-							div(style="display: flex; gap: 8px")
-								input#devWebhookSecret.form-input(type="text" readonly data-no-translate)
-								button.submit-btn.dev-copy-btn(type="button" data-copy="devWebhookSecret" style="width: auto; margin: 0; padding: 0 14px" title="Copy")
-									i.bx.bx-copy
-					button.submit-btn#devWebhookSaveBtn(type="button" style="margin-top: 16px")
-						i.bx.bx-save
-						|  Save
-					button.submit-btn#devWebhookTestBtn(type="button" style="margin-top: 8px; display: none; background: #0ea5e9")
-						i.bx.bx-send
-						|  Send test
-					button.submit-btn#devWebhookRegenerateBtn(type="button" style="margin-top: 8px; display: none; background: #64748b")
-						i.bx.bx-refresh
-						|  New secret
-					button.submit-btn#devWebhookDeleteBtn(type="button" style="margin-top: 8px; display: none; background: #ef4444")
-						i.bx.bx-trash
-						|  Remove webhook
-					div.message#devApiMessage
-
-					div#devDeliveriesBox(style="display: none; margin-top: 16px")
-						h4(style="margin: 0 0 8px; font-size: 14px") Recent deliveries
-						div.table-wrap
-							table.data-table
-								thead
-									tr
-										th Time
-										th Order
-										th Status sent
-										th Result
-								tbody#devDeliveriesBody
+							div#devDeliveriesBox(style="display: none; margin-top: 16px")
+								h4(style="margin: 0 0 8px; font-size: 14px") Recent deliveries
+								div.table-wrap
+									table.data-table
+										thead
+											tr
+												th Time
+												th Order
+												th Status sent
+												th Result
+										tbody#devDeliveriesBody
 
 				// Change Password
-				div.card-container
+				div.card-container.settings-wide.password-card
 					h3.card-title
 						i.bx.bx-lock-alt
 						|  Change Password
@@ -597,4 +615,4 @@ block content
 	script(src="/js/status-multiselect.js")
 	script(src="/js/date-defaults.js")
 	script(src="/js/waybill-print.js?v=6")
-	script(src="/js/merchant.js?v=4")
+	script(src="/js/merchant.js?v=5")

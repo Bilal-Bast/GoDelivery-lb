@@ -75,7 +75,7 @@ Admins can pick a UI theme in Settings (`User.theme`, `PATCH /api/auth/theme`, a
 
 ### Merchant API keys & status webhooks
 
-Merchants create API keys (`gd_live_…`, stored as SHA-256 hashes in `MerchantApiKey`) in Settings → Developer API. `authMiddleware` accepts them as `Bearer` tokens **only under `/api/orders`**, setting `req.user` to the merchant. Order status changes are POSTed to the merchant's `MerchantWebhook` URL through the `WebhookDelivery` outbox (`src/services/merchant-webhook.service.js`: HMAC-signed, retried with backoff, worker started in `start()`). **Any code that changes an order's status must call `notifyOrdersChanged(orderIds)` after its transaction commits**, or merchants silently miss that update. Developer-facing docs: `docs/merchant-api.md`.
+Merchants create API keys (`gd_live_…`, stored as SHA-256 hashes in `MerchantApiKey`) in Settings → Integrations → WordPress + API. `authMiddleware` accepts them as `Bearer` tokens **only under `/api/orders`**, setting `req.user` to the merchant. Order status changes are POSTed to the merchant's `MerchantWebhook` URL through the `WebhookDelivery` outbox (`src/services/merchant-webhook.service.js`: HMAC-signed, retried with backoff, worker started in `start()`). **Any code that changes an order's status must call `notifyOrdersChanged(orderIds)` after its transaction commits**, or merchants silently miss that update. Developer-facing docs: `docs/merchant-api.md`.
 
 ### Key services
 

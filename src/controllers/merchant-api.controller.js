@@ -9,7 +9,7 @@ import {
 	validateWebhookUrl,
 } from "../services/merchant-webhook.service.js";
 
-// Merchant "Developer API" settings: API keys and the order status webhook.
+// Merchant "WordPress + API" settings: API keys and the order status webhook.
 // Session (cookie) auth only — API keys themselves are refused here by
 // authMiddleware, so a leaked key cannot mint more keys or move the webhook.
 
