@@ -5,7 +5,7 @@ title: Merchant API & Status Webhooks
 
 # GoDelivery Merchant API
 
-This guide is for developers connecting a merchant's website or system to GoDelivery. You can:
+This guide is for connecting a merchant's website or system to GoDelivery. You can:
 
 1. **Create delivery orders** from your system.
 2. **Receive order status updates** automatically through a webhook, to show tracking to your customers.
@@ -268,9 +268,3 @@ if ($event['event'] === 'order.status_changed') {
 | `404` | Order not found, or not one of this merchant's orders |
 | `409` | Duplicate `ref` (the existing `order_id` is returned) |
 | `429` | Too many requests. Wait and retry. |
-
----
-
-## 8. Shipping labels
-
-GoDelivery prints a 60×40 mm label with a barcode of the **GoDelivery order ID** (`order.id`). Drivers and the warehouse scan that barcode. If you print labels from your own system, the label must include the GoDelivery order ID as a Code 128 barcode. Contact GoDelivery to agree on a custom label design.
